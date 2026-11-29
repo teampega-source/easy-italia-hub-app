@@ -514,7 +514,8 @@ function closeMenu(){
 }
 /* close the mobile menu after tapping a link or auth button, and on resize to desktop */
 document.getElementById('nav-collapse').addEventListener('click',e=>{
-  if(e.target.closest('a,button'))closeMenu();
+  /* il chevron dei sottomenu resta aperto: chiude solo link e altri pulsanti */
+  if(e.target.closest('a')||(e.target.closest('button')&&!e.target.closest('.nav-sub-btn')))closeMenu();
 });
 window.addEventListener('resize',()=>{if(window.innerWidth>=1024)closeMenu();},{passive:true});
 
