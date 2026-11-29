@@ -59,31 +59,13 @@
       '<button class="nav-toggle" id="nav-toggle" aria-label="Menu" aria-expanded="false" onclick="EIH.toggleMenu()"><span></span><span></span><span></span></button>'+
       '<div class="nav-collapse" id="nav-collapse">'+
         '<ul class="nav-links">'+
-          navLink(['guide','lavoro-diritti','italia-srilanka','costruire-futuro','moduli','guida-conti','assegno-unico','diritti-inps','riconoscimento-titoli','dizionario-medico'],'/guide','nav.guide','Guide',[['/guide','','Guide burocratiche'],['/lavoro-diritti','m.lavdir','Lavoro e diritti'],['/italia-srilanka','m.duesponde','Fra Italia e Sri Lanka'],['/costruire-futuro','m.costruire','Costruire il futuro'],['/moduli','m.templates','Moduli e Lettere'],['/guida-conti','m.openaccount','Aprire un Conto'],['/assegno-unico','m.assegno','Calcol. Assegno Unico'],['/diritti-inps','m.inps','Verifica Diritti INPS'],['/riconoscimento-titoli','m.titles','Riconosc. Titoli'],['/dizionario-medico','m.medical','Dizionario Medico']])+
-          // Gli strumenti stavano tutti dentro la pagina Servizi, e per
-          // arrivarci bisognava passare da lì ogni volta. Ora la voce del
-          // menu li elenca: la pagina resta, come indice completo in fondo.
-          navLink(['servizi','permesso-tracker','documenti','cv-builder','money-transfer','wise','travelpayouts','srilankadirectory','fisco','traduci','opportunita','housing','lavoro','mercatino','professionisti'],'/servizi','nav.services','Servizi',[
-            ['/permesso-tracker','m.tracker','Tracker Permesso'],
-            ['/documenti','m.docs','Archivio Documenti'],
-            ['/cv-builder','m.cvbuilder','CV Builder'],
-            ['/moduli','m.templates','Moduli e Lettere'],
-            ['/traduci','m.translate','Traduzioni'],
-            ['/money-transfer','m.money','Comparatore rimesse'],
-            ['/wise','','Wise'],
-            ['/srilankadirectory','','Sri Lanka Directory',true],
-            ['/travelpayouts','m.tpvoli','Voli e hotel'],
-            ['/fisco','m.fisco','Fisco e tasse'],
-            ['/opportunita','m.opportunities','Opportunità'],
-            ['/housing','m.housing','Casa e alloggio'],
-            ['/lavoro','m.jobs','Bacheca lavoro'],
-            ['/mercatino','m.market','Mercatino'],
-            ['/professionisti','m.pros','Professionisti'],
-            ['/servizi','m.allservices','Tutti i servizi']])+
-          navLink('community','/community','nav.community','Community')+
+          navLink(['guide','lavoro-diritti','italia-srilanka','costruire-futuro','moduli','guida-conti','assegno-unico','diritti-inps','riconoscimento-titoli','dizionario-medico'],'/guide','nav.guide','Guide',[['/guide','feat1.title','Guide burocratiche'],['/lavoro-diritti','m.lavdir','Lavoro e diritti'],['/italia-srilanka','m.duesponde','Fra Italia e Sri Lanka'],['/costruire-futuro','m.costruire','Costruire il futuro'],['/moduli','m.templates','Moduli e Lettere'],['/guida-conti','m.openaccount','Aprire un Conto'],['/assegno-unico','m.assegno','Calcol. Assegno Unico'],['/diritti-inps','m.inps','Verifica Diritti INPS'],['/riconoscimento-titoli','m.titles','Riconosc. Titoli'],['/dizionario-medico','m.medical','Dizionario Medico']])+
+          navLink(['community','forum','opportunita','rete','chi-siamo'],'/community','nav.community','Community',[['/community','nav.community','Community'],['/forum','m.forum','Forum'],['/opportunita','m.opportunities','Opportunità'],['/rete','f.rete','Rete & Affiliazioni'],['/chi-siamo','f.about','Chi siamo']])+
           navLink(['corsi','academy','certificazioni','ai-teacher','esame','scuola'],'/academy','nav.academy','Academy',[['/academy','m.academy','Lezioni Academy'],['/corsi','nav.courses','Corsi di lingua'],['/certificazioni','m.certprep','Preparazione certificazioni'],['/ai-teacher','m.aiteacher','Insegnante AI'],['/esame','m.esame','Esame e Badge'],['/scuola','m.school','Scuola e studio']])+
-          navLink('percorso','/percorso','nav.journey','Percorso')+
-          navLink('news','/news','nav.news','News')+
+          navLink(['percorso','dashboard','documenti'],'/percorso','nav.journey','Percorso',[['/percorso','nav.journey','Il Mio Percorso'],['/dashboard','m.dashboard','La mia Dashboard'],['/documenti','m.docs','Archivio Documenti']])+
+          navLink('news','/news','nav.news','News',[['/news','','Tutte le news'],['/news?cat=leggi','','Leggi e decreti'],['/news?cat=scadenze','','Scadenze'],['/news?cat=opportunita','','Opportunità'],['/news?cat=lavoro','','Lavoro'],['/news?cat=casa','','Casa']])+
+          navLink(['voli','cargo','travel-sri-lanka','money-transfer','wise','travelpayouts'],'/voli','nav.voli','Voli',[['/voli','m.flights','Voli Sri Lanka'],['/cargo','m.cargo','Spedizioni Cargo'],['/travel-sri-lanka','','Travel Hub Sri Lanka'],['/money-transfer','m.money','Comparatore rimesse'],['/wise','','Wise',true],['/travelpayouts','m.tpvoli','Voli e hotel']])+
+          navLink(['servizi','permesso-tracker','documenti','cv-builder','money-transfer','wise','travelpayouts','srilankadirectory','fisco','traduci','opportunita','housing','lavoro','mercatino','professionisti'],'/servizi','nav.services','Servizi',[['/permesso-tracker','m.tracker','Tracker Permesso'],['/documenti','m.docs','Archivio Documenti'],['/cv-builder','m.cvbuilder','CV Builder'],['/moduli','m.templates','Moduli e Lettere'],['/traduci','m.translate','Traduzioni'],['/money-transfer','m.money','Comparatore rimesse'],['/wise','','Wise',true],['/travelpayouts','m.tpvoli','Voli e hotel'],['/srilankadirectory','','Sri Lanka Directory',true],['/fisco','m.fisco','Fisco e tasse'],['/opportunita','m.opportunities','Opportunità'],['/housing','m.housing','Casa e alloggio'],['/lavoro','m.jobs','Bacheca lavoro'],['/mercatino','m.market','Mercatino'],['/professionisti','m.pros','Professionisti'],['/servizi','m.allservices','Tutti i servizi']])+
           navLink('mappa','/mappa','nav.map','Mappa')+
           navLink('contatti','/contatti','nav.contact','Contatti')+
         '</ul>'+
