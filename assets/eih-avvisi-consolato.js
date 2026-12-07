@@ -5,7 +5,7 @@
    Consolato, che ne è l'unico autore. Diffusione autorizzata dal Consolato
    stesso, agosto 2026. */
 window.EIH_AVVISI_CONSOLATO = {
-  letto: "2026-11-30",
+  letto: "2026-12-07",
   fonte: "https://www.cg-milan.gov.lk/en",
   voci: [
     {"titolo":"Sri Lanka Strengthens Tourism Ties with Italy at TTG Rimini 2026","url":"https://www.cg-milan.gov.lk/posts/6af2dfd6a0602503bbce1257","cat":"News"},
