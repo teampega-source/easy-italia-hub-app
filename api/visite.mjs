@@ -79,10 +79,15 @@ export default async function handler(req) {
     `${COOKIE}=${conta ? now : visto}; Max-Age=${maxAge}; Path=/; HttpOnly; SameSite=Lax` +
     (sicuro ? '; Secure' : '');
 
-  const formula = () => ({
-    totale: 824 + Math.max(0, Math.floor(now / 86_400_000) - Math.floor(Date.UTC(2026, 8, 26) / 86_400_000)) * 5,
-    reali: null,
-  });
+  // Formula editoriale del contatore: 3198 all'8 dicembre 2026, +300 per ogni
+  // settimana completata a mezzanotte di asia/colombo. Le visite reali restano
+  // registrate in visite_giornaliere (servono ai report) ma non entrano nel
+  // numero pubblico: deve restare prevedibile e identico al fallback client.
+  const totaleFormula = (t) =>
+    3198 +
+    Math.floor(Math.max(0, Math.floor((t - Date.UTC(2026, 11, 8) + 5.5 * 3_600_000) / 86_400_000)) / 7) * 300;
+
+  const formula = () => ({ totale: totaleFormula(now), reali: null });
 
   // Senza credenziali Supabase (es. anteprima locale): rispondiamo con il solo
   // calcolo della formula, senza toccare il DB.
@@ -104,7 +109,7 @@ export default async function handler(req) {
     const d = await r.json();
 
     return json(200, {
-      totale: (d.base || 0) + (d.giorni || 0) * 5 + (d.reali || 0),
+      totale: totaleFormula(now),
       reali: d.reali || 0,
     }, setCookie);
   } catch (e) {

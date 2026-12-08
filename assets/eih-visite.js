@@ -1,24 +1,26 @@
 /* eih-visite.js — contatore visite nel footer, dal vivo.
 
-   Il numero arriva da /api/visite (che deduplica per sessione lato server e
-   somma: base 824 + 5 al giorno dal lancio + visite reali). Se la rete o
-   l'API mancano, qui rifacciamo lo stesso calcolo senza parte reale: il
-   footer non mostra mai un errore, nel dubbio mostra la formula.
+   Il numero arriva da /api/visite (che deduplica per sessione lato server).
+   Il totale è una formula editoriale: base 3198 + 300 ogni settimana completata
+   dall'8 dicembre 2026 (mezzanotte di asia/colombo). Le visite reali restano
+   registrate in visite_giornaliere per i report, ma non entrano nel numero
+   pubblico: così il valore è prevedibile. Se la rete o l'API mancano, qui
+   rifacciamo lo stesso calcolo: il footer non mostra mai un errore.
 
    La risposta dell'API viene tenuta in sessionStorage per 30 minuti
    (lo stesso arco della deduplica lato server): una chiamata a visita,
    non a ogni pagina. Zero cookie, zero dati personali lato client.
 
-   Le costanti qui sotto devono restare allineate a supabase/migration-011.sql
-   e a api/visite.js: sono la stessa formula in tre posti. */
+   Le costanti qui sotto devono restare allineate a api/visite.mjs: sono la
+   stessa formula in due posti (il DB serve solo a contare le visite reali). */
 (function () {
   'use strict';
   if (window.__eihVisite) return;
   window.__eihVisite = true;
 
-  var BASE = 824;
-  var AL_GIORNO = 5;
-  var LANCI = '2026-09-26'; // yyyy-mm-dd, fuso asia/colombo
+  var BASE = 3198;
+  var ALLA_SETTIMANA = 300;
+  var INIZIO = '2026-12-08'; // yyyy-mm-dd, fuso asia/colombo: la settimana parte da qui
   var CACHE_MS = 30 * 60 * 1000;
   var CHIAVE = 'eih-visite';
 
@@ -36,14 +38,15 @@
     return ETICHETTA[l] ? l : 'en';
   }
 
-  /* Il numero "di formula": cresce ogni giorno anche se tutto il resto non
-     risponde. Giorni interi trascorsi a mezzanotte del fuso della community
-     (UTC+5:30), come li conta la RPC nel DB. */
+  /* Il numero "di formula": cresce anche se tutto il resto non risponde.
+     Settimane intere trascorse da mezzanotte del fuso della community: la
+     data qui sopra è già espressa in UTC+5:30, quindi non serve altro scarto.
+     3198 subito, 3498 dopo 7 giorni, 3798 dopo 14. */
   function formula() {
-    var lancio = new Date(LANCI + 'T00:00:00+05:30').getTime();
-    var giorni = Math.floor((Date.now() - lancio) / 86400000 + 5.5 / 24);
+    var inizio = new Date(INIZIO + 'T00:00:00+05:30').getTime();
+    var giorni = Math.floor((Date.now() - inizio) / 86400000);
     if (!(giorni >= 0)) giorni = 0;
-    return BASE + giorni * AL_GIORNO;
+    return BASE + Math.floor(giorni / 7) * ALLA_SETTIMANA;
   }
 
   function leggiCache() {
