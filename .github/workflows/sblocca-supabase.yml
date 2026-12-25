@@ -13,17 +13,14 @@ jobs:
       - name: Applica correzioni
         run: |
           set -e
-          curl -fsSL https://dpaste.com/C87MCFLJD.txt -o /tmp/patch.py
-          curl -fsSL https://dpaste.com/8N76VK9FW.txt -o /tmp/build.py
-          echo "ff827772a53f1388be9ce5400e9c4cce27700c3dd4da43465fd7a5547316409f  /tmp/patch.py" | sha256sum -c -
-          echo "aed20b7590609322d70887620b812078ab3c86bbf6f4dfa2715de5306945f0f1  /tmp/build.py" | sha256sum -c -
-          python3 /tmp/patch.py
-          python3 /tmp/build.py
+          python3 .github/tmp-supabase/patch.py
+          python3 .github/tmp-supabase/build.py
           pip install --quiet pglast
           python3 -c "from pglast import parse_sql; print('pglast OK', len(parse_sql(open('supabase/INSTALLA.sql', encoding='utf-8').read())))"
           for f in api/_security.js api/newsletter.js api/stripe-webhook.js api/flights.js api/flight-digest.js api/fx.js api/_digest.js api/_newsletter-digest.js api/visite.mjs; do node --check "$f"; done
           git config user.name "Freebuff"
           git config user.email "noreply@freebuff.com"
+          git rm -q .github/tmp-supabase/patch.py .github/tmp-supabase/build.py
           git add SUPABASE-SETUP.md api/_digest.js api/_newsletter-digest.js api/_security.js api/flight-digest.js api/flights.js api/fx.js api/newsletter.js api/stripe-webhook.js api/visite.mjs supabase/schema.sql supabase/INSTALLA.sql
           git commit -m "Supabase: installazione in un file (INSTALLA.sql) e chiavi nuove" -m "🤖 Generated with Freebuff
           Co-Authored-By: Freebuff <noreply@freebuff.com>"
