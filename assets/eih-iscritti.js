@@ -26,7 +26,7 @@
     var l = 'it';
     l = window.EIH_LANG || 'en';
     try { l = localStorage.getItem('eih-lang') || l; } catch (e) {}
-    return ETICHETTA[l] ? l : 'it';
+    return ETICHETTA[l] ? l : 'en';
   }
 
   function mostra(n) {

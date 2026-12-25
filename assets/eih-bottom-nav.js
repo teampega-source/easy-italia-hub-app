@@ -26,7 +26,7 @@
     var l = 'it';
     l = window.EIH_LANG || 'en';
     try { l = localStorage.getItem('eih-lang') || l; } catch (e) {}
-    return ['it', 'en', 'si', 'ta'].indexOf(l) >= 0 ? l : 'it';
+    return ['it', 'en', 'si', 'ta'].indexOf(l) >= 0 ? l : 'en';
   }
 
   var CSS =

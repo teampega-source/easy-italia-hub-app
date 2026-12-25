@@ -25,7 +25,7 @@
     var l = 'it';
     l = window.EIH_LANG || 'en';
     try { l = localStorage.getItem('eih-lang') || l; } catch (e) {}
-    return T[l] ? l : 'it';
+    return T[l] ? l : 'en';
   }
 
   function mobile() {
