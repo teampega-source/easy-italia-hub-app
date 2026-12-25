@@ -22,6 +22,10 @@
 
   var LINGUE = { en: 1, si: 1, ta: 1 };
 
+  /* Pagine che portano le traduzioni dentro il proprio HTML, senza dizionario
+     in /assets/i18n/: qui l'avviso "pagina non tradotta" sarebbe falso. */
+  var PAGINE_INLINE = { 'calendario-2027': 1 };
+
   function lingua() {
     try {
       // Predefinita inglese: il markup e' scritto in italiano, ma quello e'
@@ -373,7 +377,7 @@
           // In inglese non si distingue l'italiano dall'inglese guardando
           // l'alfabeto: lì l'avviso vale solo quando manca tutto il dizionario.
           var attendibile = lg !== 'en' || !d;
-          if (attendibile && residuo > 12 && residuo / Math.max(1, voci.length) > 0.45) avviso(lg, !!d);
+          if (!PAGINE_INLINE[pg] && attendibile && residuo > 12 && residuo / Math.max(1, voci.length) > 0.45) avviso(lg, !!d);
         }, 1400); }
       })
       .catch(function () { document.documentElement.classList.remove('eih-tr-attesa'); fatto(); });

@@ -14,12 +14,15 @@ const FEEDS = [
 const VERIFY = 'Verificare sempre le informazioni sul sito ufficiale prima di agire.';
 
 function clean(s) {
+  // Le entita' si sciolgono PRIMA di togliere i tag: molte descrizioni RSS
+  // arrivano con l'HTML codificato (&lt;p&gt;...), e togliendo i tag prima
+  // i <p> decodificati restavano visibili come testo nella pagina.
   return String(s || '')
     .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
-    .replace(/<[^>]+>/g, '')
     .replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
     .replace(/&quot;/g, '"').replace(/&nbsp;/g, ' ')
     .replace(/&#(\d+);/g, function(_, n) { return String.fromCharCode(+n); })
+    .replace(/<[^>]+>/g, ' ')
     .replace(/\s+/g, ' ').trim();
 }
 
