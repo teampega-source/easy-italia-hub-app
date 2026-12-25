@@ -152,14 +152,14 @@ create table if not exists public.deadlines (
   user_id     uuid not null references auth.users(id) on delete cascade,
   title       text not null,
   note        text,
-  due_date    date not null,
+  date        date not null,
   kind        text,
   created_at  timestamptz not null default now(),
   updated_at  timestamptz not null default now()
 );
 
 create index if not exists idx_deadlines_user_id  on public.deadlines(user_id);
-create index if not exists idx_deadlines_due_date on public.deadlines(due_date);
+create index if not exists idx_deadlines_date on public.deadlines(date);
 
 drop trigger if exists trg_deadlines_updated_at on public.deadlines;
 create trigger trg_deadlines_updated_at
@@ -732,6 +732,7 @@ create table if not exists public.flight_subscribers (
   unique (email, origin, destination)
 );
 alter table public.flight_subscribers enable row level security;
+drop trigger if exists set_flight_subscribers_updated_at on public.flight_subscribers;
 create trigger set_flight_subscribers_updated_at
   before update on public.flight_subscribers
   for each row execute function public.set_updated_at();

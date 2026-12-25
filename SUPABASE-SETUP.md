@@ -2,10 +2,40 @@
 
 Guida passo-passo per attivare il database **Supabase** (account reali: autenticazione + dati utente) per Easy Italia Hub.
 
-> **Stato attuale:** questa è una fase **preparatoria**. Lo schema SQL e questa guida esistono gia; tu creerai il progetto Supabase e aggiungerai le chiavi **quando vuoi**. Finche le variabili d'ambiente non sono configurate su Vercel, **l'app continua a funzionare in "modalita demo"** (dati salvati solo nel browser). Vedi il punto **8**.
+---
+
+## 0) RIPRISTINO RAPIDO — il progetto Supabase non esiste piu
+
+Il progetto `lmbkskjezffizvivnqyc` e stato cancellato: il suo indirizzo non esiste piu in DNS. Per questo login, registrazione, newsletter, contatore visite e `/api/salute` non funzionano. Solo il proprietario dell'account Supabase puo creare il nuovo progetto.
+
+1. **Crea un nuovo progetto** su <https://supabase.com/dashboard> -> **New project**. Nome `easy-italia-hub`, Region **Frankfurt (eu-central-1)**, piano **Free**. Salva la password del database.
+2. **Installa tutto il database**: **SQL Editor** -> **New query** -> incolla tutto [`supabase/INSTALLA.sql`](supabase/INSTALLA.sql) -> **Run**. Un solo file: schema + migrazioni 001-013 + viste statistiche + bucket `documents`. Attendi `Success`.
+3. **Copia le chiavi** da **Settings -> API Keys** (o **Settings -> API**): **Project URL**, chiave **pubblica** (`anon` / `publishable`) e chiave **segreta** (`service_role` / `secret`, in **Secret keys**).
+4. **Aggiorna Vercel**: Project -> **Settings -> Environment Variables**, tutti gli ambienti:
+
+   | Nome | Valore |
+   |---|---|
+   | `SUPABASE_URL` | Project URL |
+   | `SUPABASE_ANON_KEY` | chiave pubblica (`anon` / `publishable`) |
+   | `SUPABASE_SERVICE_ROLE_KEY` | chiave segreta (`service_role` / `secret`) |
+
+   Poi **Deployments -> ultimo deployment -> ... -> Redeploy**.
+
+5. **Controlla**: <https://easyitaliahub.it/api/salute> deve rispondere `"ok":true` con `"supabase":"ok"`; <https://easyitaliahub.it/api/config> deve mostrare il nuovo `"url"`.
+
+Nel nuovo progetto, in **Authentication -> URL Configuration**: Site URL `https://easyitaliahub.it`, Redirect URLs `https://easyitaliahub.it/**`.
+
+> Non incollare le chiavi in chat o nel repository: inseriscile solo su Vercel.
+> La chiave segreta vale solo lato server (funzioni `api/`), mai nel browser.
+> Se usi le notifiche push, reinserisci le righe `vapid_public` e `vapid_private` nella tabella `app_secrets` del nuovo progetto.
+
+---
+
+> **Stato attuale:** questa e una fase **preparatoria**. Lo schema SQL e questa guida esistono gia; tu creerai il progetto Supabase e aggiungerai le chiavi **quando vuoi**. Finche le variabili d'ambiente non sono configurate su Vercel, **l'app continua a funzionare in "modalita demo"** (dati salvati solo nel browser). Vedi il punto **8**.
 
 File coinvolti:
 - `supabase/schema.sql` — lo schema completo del database (tabelle, trigger, sicurezza RLS).
+- `supabase/INSTALLA.sql` — tutto in un file: schema + migrazioni 001-013 (per un progetto nuovo).
 - `SUPABASE-SETUP.md` — questa guida.
 
 ---
@@ -74,17 +104,18 @@ Il sito e gia collegato a Vercel (ogni push su `main` ridistribuisce). Aggiungi 
 
 1. Vai su **https://vercel.com** -> apri il **Project** di Easy Italia Hub.
 2. **Settings** -> **Environment Variables**.
-3. Aggiungi **due** variabili e seleziona **tutti gli ambienti** (**Production**, **Preview**, **Development**):
+3. Aggiungi **tre** variabili e seleziona **tutti gli ambienti** (**Production**, **Preview**, **Development**):
 
    | Name (nome esatto) | Value (valore) |
    |---|---|
    | `SUPABASE_URL` | il **Project URL** del passo 4 |
    | `SUPABASE_ANON_KEY` | la chiave **`anon` `public`** del passo 4 |
+| `SUPABASE_SERVICE_ROLE_KEY` | la chiave **`service_role`** (solo server) del passo 4 |
 
 4. Clicca **Save**.
 5. Vai su **Deployments** -> apri l'ultimo deployment -> menu **...** -> **Redeploy** (le nuove variabili vengono applicate **solo** dopo un nuovo deploy).
 
-> **Nomi esatti da impostare:** `SUPABASE_URL` e `SUPABASE_ANON_KEY`.
+> **Nomi esatti da impostare:** `SUPABASE_URL`, `SUPABASE_ANON_KEY` e `SUPABASE_SERVICE_ROLE_KEY`.
 > Nota: se in futuro userai il client Supabase **direttamente nel browser** con un bundler che espone solo variabili con prefisso (es. Vite -> `VITE_`, Next.js -> `NEXT_PUBLIC_`), dovrai aggiungere anche le versioni con prefisso (es. `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`) con gli **stessi valori**. Per l'uso lato server / funzioni `api/` bastano i due nomi della tabella qui sopra.
 
 ---
@@ -129,13 +160,13 @@ Quando aggiungerai le due variabili e farai il **Redeploy** (passi 4-5), l'app p
 ## Riepilogo rapido (checklist)
 
 - [ ] **1.** Progetto Supabase creato (Free) + password DB salvata
-- [ ] **2.** `supabase/schema.sql` eseguito nel SQL Editor -> *Success*
+- [ ] **2.** `supabase/INSTALLA.sql` eseguito nel SQL Editor -> *Success* (oppure `schema.sql` + migrazioni 001-013 in ordine)
 - [ ] **3.** Bucket **privato** `documents` creato (policy RLS de-commentate quando servira)
 - [ ] **4.** Copiati **Project URL** + **anon public key** (Settings -> API)
-- [ ] **5.** Su Vercel: aggiunte `SUPABASE_URL` e `SUPABASE_ANON_KEY` (tutti gli ambienti) + **Redeploy**
+- [ ] **5.** Su Vercel: aggiunte `SUPABASE_URL`, `SUPABASE_ANON_KEY` e `SUPABASE_SERVICE_ROLE_KEY` (tutti gli ambienti) + **Redeploy**
 - [ ] **6.** Confermato: `anon` pubblica OK (protetta da RLS), `service_role` **mai** nel frontend
 - [ ] **7.** (Dopo) Resend `RESEND_API_KEY`, Stripe `STRIPE_SECRET_KEY` + webhook — solo placeholder
 - [ ] **8.** Verificato che senza env l'app resta in **modalita demo** (dati locali)
 
-**Variabili d'ambiente da impostare ORA:** `SUPABASE_URL`, `SUPABASE_ANON_KEY`.
+**Variabili d'ambiente da impostare ORA:** `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`.
 **Da impostare DOPO (placeholder):** `RESEND_API_KEY`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`.

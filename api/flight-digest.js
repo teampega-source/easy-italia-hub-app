@@ -3,6 +3,8 @@
 // Vercel inietta Authorization: Bearer <CRON_SECRET> per autenticare la chiamata.
 'use strict';
 
+const { serviceHeaders } = require('./_security');
+
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const SUPABASE_SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
 const RESEND_API_KEY = process.env.RESEND_API_KEY;
@@ -44,8 +46,7 @@ module.exports = async function handler(req, res) {
     `${SUPABASE_URL}/rest/v1/flight_subscribers?active=eq.true&select=id,email,origin,max_price,unsubscribe_token`,
     {
       headers: {
-        'apikey': SUPABASE_SERVICE_KEY,
-        'Authorization': `Bearer ${SUPABASE_SERVICE_KEY}`,
+        ...serviceHeaders(SUPABASE_SERVICE_KEY),
       },
     }
   );

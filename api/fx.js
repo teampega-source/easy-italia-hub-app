@@ -64,6 +64,7 @@ async function fetchWithTimeout(url, ms) {
 }
 
 const { isRateLimited, clientIp } = require('./_ratelimit');
+const { serviceHeaders } = require('./_security');
 
 module.exports = async (req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -95,8 +96,7 @@ module.exports = async (req, res) => {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'apikey': key,
-          'Authorization': 'Bearer ' + key,
+          ...serviceHeaders(key),
           'Prefer': 'resolution=merge-duplicates',
         },
         body: JSON.stringify({ email, target_rate: rate, created_at: new Date().toISOString() }),

@@ -6,6 +6,8 @@
 // ─────────────────────────────────────────────────────────────
 'use strict';
 
+const { serviceHeaders } = require('./_security');
+
 const SB_URL = process.env.SUPABASE_URL;
 const SB_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
 const RESEND = process.env.RESEND_API_KEY;
@@ -19,7 +21,7 @@ function ymd(daysFromNow) {
 
 async function sb(path) {
   const r = await fetch(`${SB_URL}/rest/v1/${path}`, {
-    headers: { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}` },
+    headers: serviceHeaders(SB_KEY),
   });
   if (!r.ok) throw new Error(`supabase ${r.status}`);
   return r.json();
@@ -27,7 +29,7 @@ async function sb(path) {
 
 async function userEmail(id) {
   const r = await fetch(`${SB_URL}/auth/v1/admin/users/${id}`, {
-    headers: { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}` },
+    headers: serviceHeaders(SB_KEY),
   });
   if (!r.ok) return null;
   const u = await r.json();
@@ -125,7 +127,7 @@ module.exports.run = async (req, res) => {
               // 404/410 = abbonamento morto: pulizia
               if (err.statusCode === 404 || err.statusCode === 410) {
                 await fetch(`${SB_URL}/rest/v1/push_subscriptions?endpoint=eq.${encodeURIComponent(su.endpoint)}`, {
-                  method: 'DELETE', headers: { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}` },
+                  method: 'DELETE', headers: serviceHeaders(SB_KEY),
                 });
               }
             }

@@ -33,6 +33,14 @@ const DEDUP_MS = 30 * 60 * 1000; // 30 minuti: stessa visita, non nuova
 const LIMITI = { finestraMs: 60_000, max: 30, maxChiavi: 5000 };
 const secchiello = new Map(); // ip -> number[]
 
+/* Chiave nuova (sb_secret_...) = solo header apikey; vecchia service_role (eyJ...)
+   = apikey + Authorization: Bearer. */
+function serviceHeaders(key) {
+  const h = { apikey: key };
+  if (!String(key || '').startsWith('sb_')) h.Authorization = `Bearer ${key}`;
+  return h;
+}
+
 function limitato(ip, now) {
   try {
     if (!ip) return false; // client sconosciuto → non blocchiamo mai
@@ -99,8 +107,7 @@ export default async function handler(req) {
     const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/visite_registra`, {
       method: 'POST',
       headers: {
-        apikey: SERVICE_KEY,
-        Authorization: `Bearer ${SERVICE_KEY}`,
+        ...serviceHeaders(SERVICE_KEY),
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({ conta }),

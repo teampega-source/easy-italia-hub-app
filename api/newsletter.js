@@ -2,7 +2,7 @@
 const crypto = require('crypto');
 const { isRateLimited, clientIp } = require('./_ratelimit');
 const {
-  isSameOrigin, validEmail, text, cleanLang, verifyTurnstile,
+  isSameOrigin, validEmail, serviceHeaders, text, cleanLang, verifyTurnstile,
   json, redirect, logError,
 } = require('./_security');
 
@@ -228,7 +228,7 @@ function sbFetch(method, path, body, extraHeaders = {}) {
   const opts = {
     method,
     headers: {
-      'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}`,
+      ...serviceHeaders(SUPABASE_KEY),
       'Content-Type': 'application/json', 'Prefer': 'return=minimal', ...extraHeaders,
     },
   };

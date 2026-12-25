@@ -91,6 +91,16 @@ function publicUser(user) {
   };
 }
 
+/* Header per le chiamate server -> Supabase con la chiave di servizio.
+   Le chiavi nuove (sb_secret_...) non sono JWT: Supabase le vuole SOLO su
+   `apikey`. Le vecchie chiavi service_role (eyJ...) vogliono anche
+   Authorization: Bearer. */
+function serviceHeaders(key) {
+  const h = { apikey: key };
+  if (!String(key || '').startsWith('sb_')) h.Authorization = `Bearer ${key}`;
+  return h;
+}
+
 function validEmail(value) {
   const email = String(value || '').trim().toLowerCase();
   return email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
@@ -196,6 +206,7 @@ function logError(label, err) {
 
 module.exports = {
   SITE,
+  serviceHeaders,
   siteOrigin,
   isAllowedOrigin,
   isSameOrigin,

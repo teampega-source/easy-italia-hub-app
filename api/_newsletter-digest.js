@@ -14,7 +14,7 @@
    Senza credenziali risponde { demo:true } e non invia nulla. Con ?dry=1
    costruisce il messaggio e restituisce solo un riepilogo. */
 
-const { escapeHtml, safeUrl, logError } = require('./_security');
+const { escapeHtml, safeUrl, logError, serviceHeaders } = require('./_security');
 
 const SB_URL = (process.env.SUPABASE_URL || '').replace(/\/+$/, '');
 const SB_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
@@ -104,13 +104,13 @@ async function fetchLatestNews() {
 async function subscribers() {
   const base = 'newsletter_subscribers?confirmed=eq.true&select=email,name,lang,unsub_token';
   let r = await fetch(`${SB_URL}/rest/v1/${base}&unsubscribed_at=is.null&limit=${MAX_DESTINATARI}`, {
-    headers: { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}` },
+    headers: serviceHeaders(SB_KEY),
     signal: AbortSignal.timeout(10000),
   });
   // Prima della migration-012 le colonne lang/unsubscribed_at possono mancare.
   if (!r.ok) {
     r = await fetch(`${SB_URL}/rest/v1/newsletter_subscribers?confirmed=eq.true&select=email,name&limit=${MAX_DESTINATARI}`, {
-      headers: { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}` },
+      headers: serviceHeaders(SB_KEY),
       signal: AbortSignal.timeout(10000),
     });
   }

@@ -3,6 +3,7 @@
 'use strict';
 
 const crypto = require('crypto');
+const { serviceHeaders } = require('./_security');
 
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const SUPABASE_SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -103,8 +104,7 @@ function verifyAndParse(payload, sigHeader, secret) {
 async function upsertSubscription(data) {
   if (!SUPABASE_URL || !SUPABASE_SERVICE_KEY) return;
   const base = {
-    'apikey': SUPABASE_SERVICE_KEY,
-    'Authorization': `Bearer ${SUPABASE_SERVICE_KEY}`,
+    ...serviceHeaders(SUPABASE_SERVICE_KEY),
     'Content-Type': 'application/json',
   };
 

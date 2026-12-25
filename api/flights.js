@@ -12,6 +12,7 @@
 'use strict';
 
 const { isRateLimited, clientIp } = require('./_ratelimit');
+const { serviceHeaders } = require('./_security');
 
 const SUPABASE_URL         = process.env.SUPABASE_URL;
 const SUPABASE_SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -184,8 +185,7 @@ async function handleSubscribe(req, res) {
     {
       method: 'POST',
       headers: {
-        'apikey': SUPABASE_SERVICE_KEY,
-        'Authorization': `Bearer ${SUPABASE_SERVICE_KEY}`,
+        ...serviceHeaders(SUPABASE_SERVICE_KEY),
         'Content-Type': 'application/json',
         'Prefer': 'resolution=merge-duplicates,return=minimal',
       },
@@ -210,8 +210,7 @@ async function handleUnsubscribe(req, res) {
     await fetch(`${SUPABASE_URL}/rest/v1/flight_subscribers?unsubscribe_token=eq.${token}`, {
       method: 'PATCH',
       headers: {
-        'apikey': SUPABASE_SERVICE_KEY,
-        'Authorization': `Bearer ${SUPABASE_SERVICE_KEY}`,
+        ...serviceHeaders(SUPABASE_SERVICE_KEY),
         'Content-Type': 'application/json',
         'Prefer': 'return=minimal',
       },
