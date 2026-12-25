@@ -10,6 +10,7 @@
 "0c095c33": "Ready-made forms and letters",
 "0c93f660": "permanent disability",
 "0f069fa4": "false",
+"0f31a784": "Sources checked: December 2026 · next check June 2027",
 "1193063b": "Guides · Work and rights",
 "148f6639": "Suggest a topic",
 "153772f3": "3. Injury at work even without a contract",
@@ -37,7 +38,6 @@
 "32539983": "INAIL covers you even without a proper contract. At the emergency room, say that you were working: that report is the proof.",
 "32a55f0d": "Keep your own record of hours: a notebook, a note on your phone, the messages where they give you your shifts. If there is ever a dispute, having dates and times written down day by day counts for a great deal.",
 "3588715c": "is only paid if a minimum of contributions has been recorded. Anyone who has worked for years with under-declared hours discovers at that moment that they fall short. That is why the contribution statement must be checked before, not after.",
-"35a8ba5b": "Sources checked: August 2026 · next check February 2027",
 "3743b50e": "This is the most expensive gap in your working life, and almost nobody explains it: how many hours you actually work, and how many are recorded at INPS. If you work fifty hours a week and your employer declares twenty-five, then as far as the State is concerned you worked twenty-five.",
 "3ae5b743": "These guides come from the community's questions. If you have a problem that is not covered here, write and tell us: you decide what the next guides are about.",
 "3b035146": "to the family, keeping a dated copy. A text message is not enough as evidence: better a letter handed over with a signed receipt, or a registered letter.",
@@ -60,7 +60,6 @@
 "58201d6b": "Do not sign a certificate for a course you never attended: that signature protects the employer, not you.",
 "5950a1e1": "The employer is required to report the injury to INAIL. If they do not, you can act yourself: go to a patronato, which will handle the whole claim for you free of charge.",
 "596850e8": "There are two pieces of paper that can take everything from you, and they are almost always signed in a hurry, standing up, with someone saying \"it's just a formality\".",
-"5bbb71a1": "Updated: August 2026",
 "5d70188a": "Italian law provides the opposite. For victims of serious labour exploitation who cooperate with the authorities there are",
 "605c3b82": "It happens often: the family finds out and within days tells you they no longer need you. For a live-in worker that means losing her salary, the roof over her head and the income she needs for her residence permit, all at once.",
 "6e0c2815": "on the Ministry of the Interior portal. There is no paid fast track.",
@@ -97,7 +96,7 @@
 "9cc00aa8": "Ask for a copy of every medical certificate and keep them.",
 "9d82c88f": "INPS — maternity",
 "_meta": {
-"copertura": 100,
+"copertura": 99,
 "lingua": "en",
 "pagina": "lavoro-diritti"
 },

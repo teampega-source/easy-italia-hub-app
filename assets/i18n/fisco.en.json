@@ -1,6 +1,7 @@
 {
 "03d75f17": "🏛️ Go to a CAF — it is free",
 "096f2098": "CAF (tax assistance centre)",
+"0f31a784": "Sources checked: December 2026 · next check June 2027",
 "10acd391": "👨‍👩‍👧 Dependent children",
 "1101aa05": "July",
 "144a4dcd": "Authority",
@@ -11,7 +12,6 @@
 "214e22f0": "Tax documents and tools",
 "25b1d9cc": "The filing period for the",
 "33d8faa8": "pre-filled 730",
-"35a8ba5b": "Sources checked: August 2026 · next check February 2027",
 "37b1859a": "income tax refund",
 "38406675": "Deduction for rent on your main home: up to €991.60 for low incomes. The contract must be registered.",
 "3a24530d": "🏥 Medical expenses",
@@ -20,7 +20,6 @@
 "42c2678c": "Tax and duties",
 "48165906": "📚 Education",
 "59f4f3ac": "(Certificazione Unica). Check it and keep it.",
-"5bbb71a1": "Updated: August 2026",
 "6e038201": "Document",
 "7665e304": "in your payslip (if due from the 730).",
 "7eb53dfc": "through a CAF or a patronato.",
@@ -34,7 +33,7 @@
 "96c588dd": "Employers issue the",
 "97d62b91": "Payslip and contributions",
 "_meta": {
-"copertura": 97,
+"copertura": 95,
 "lingua": "en",
 "pagina": "fisco"
 },

@@ -4,6 +4,7 @@
 "038e8979": "Guarantor",
 "08cf035d": "Take photos and videos of the flat on the day you move in. Sign a handover report with the landlord.",
 "0b878a4f": "UNAR — anti-discrimination",
+"0f31a784": "Sources checked: December 2026 · next check June 2027",
 "1440c15d": "Notes",
 "180fa754": "You can end the contract with 6 months' notice (4+4 contract) or 30 days' notice (temporary contract). Send a registered letter with return receipt, or a PEC email.",
 "19558812": "3 years + a 2-year renewal.",
@@ -12,7 +13,6 @@
 "3053c7d0": "university students studying away from home.",
 "3060fc17": "Rent support",
 "34d488b2": "By law, 3 months maximum. Returned at the end if the flat is in good order.",
-"35a8ba5b": "Sources checked: August 2026 · next check February 2027",
 "36c1bc6c": "requires enrolment at a university in that city.",
 "3b80e6ff": "Advantage:",
 "3d00e65f": "Small repairs (up to about €100) are yours to pay. Major repairs (boiler, roof, systems) are always the landlord's responsibility.",
@@ -24,7 +24,6 @@
 "4e2ab1b8": "€30–150/month",
 "4f5e265e": "A letter from your previous landlord or your employer. Not compulsory, but they help a lot, especially for newcomers.",
 "5b600829": "If you are scammed",
-"5bbb71a1": "Updated: August 2026",
 "5ced96a2": "Student/company housing",
 "5dd1ed1b": "Some social housing schemes and rent subsidies require the ISEE. Request it free of charge at a CAF.",
 "5e6bc870": "Agency fee",
@@ -51,7 +50,7 @@
 "9cc63da8": "Estate agencies",
 "9d6910c9": "Payslips / income",
 "_meta": {
-"copertura": 100,
+"copertura": 99,
 "lingua": "en",
 "pagina": "housing"
 },

@@ -7,6 +7,7 @@
 "08c00cf8": "Recognition of qualifications",
 "0a9b8f8c": "Sworn translations (3 docs × €80)",
 "0ce6991a": "Long procedure (6–18 months)",
+"0f31a784": "Sources checked: December 2026 · next check June 2027",
 "112a27d5": "Sworn translation into Italian",
 "13b61aa6": "0 / 10 documents gathered",
 "1431794c": "foreign",
@@ -26,7 +27,6 @@
 "2e8de361": "Request the Declaration of Value from the",
 "2efbff42": "MUR — regulated professions",
 "2f7090bf": "aptitude test",
-"35a8ba5b": "Sources checked: August 2026 · next check February 2027",
 "38522347": "Legalisation of documents",
 "44c41072": "MUR — regulated profession",
 "467078d6": "Possible compensation measures (exams, placements)",
@@ -40,7 +40,6 @@
 "59757489": "stating the EQF level of your qualification.",
 "5a61644d": "Sri Lanka has not joined the Hague Apostille Convention, so Sri Lankan documents must be legalised by the",
 "5b98b5fa": "CIMEA fee",
-"5bbb71a1": "Updated: August 2026",
 "62ddefad": "Italian Embassy in Colombo (DDV)",
 "65a2b259": "For work and everyday life",
 "6775480f": "Sworn Italian translation of the diploma",
@@ -58,7 +57,7 @@
 "975c6844": "and create an account. Upload every document: the original diploma (scan + translation), the DDV and your transcripts. CIMEA issues a",
 "9e08d290": "Italian Embassy",
 "_meta": {
-"copertura": 97,
+"copertura": 96,
 "lingua": "en",
 "pagina": "riconoscimento-titoli"
 },

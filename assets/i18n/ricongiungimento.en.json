@@ -3,6 +3,7 @@
 "06064ed0": "Valid passport",
 "080e827d": "Family status certificate issued by the authorities of the country of origin — translated and apostilled",
 "0a5d1347": "online on the Ministry of the Interior portal",
+"0f31a784": "Sources checked: December 2026 · next check June 2027",
 "1113a949": "Residence permit",
 "11e50e5c": "Residence permit postal kit (bought at the post office)",
 "13ca5975": "8 days of arriving",
@@ -17,7 +18,6 @@
 "31740955": "You can follow the status of your application on the Ministry portal using the case number you were given.",
 "329446fd": "Children under 18",
 "35531553": "Family",
-"35a8ba5b": "Sources checked: August 2026 · next check February 2027",
 "361c8902": "Dependent parents",
 "36963b84": "Dependent adult children",
 "3794f84a": "Your relative applies for the entry visa",
@@ -40,7 +40,6 @@
 "59f6ff8f": "Passport with the entry visa",
 "5a97ccd2": "Arrival in Italy: residence permit for family reasons",
 "5b791c20": "Ministry of the Interior",
-"5bbb71a1": "Updated: August 2026",
 "5fd09a7c": "With the clearance in hand, your relative goes to the",
 "61c4ad2a": "family reunification visa",
 "65c98834": "The Sportello Unico Immigrazione checks the application and, if everything is in order, issues the",
@@ -69,7 +68,7 @@
 "9a93a882": "The visa must be applied for within",
 "9c3f94d0": "Children under 18, including your spouse's own children, provided they are dependent and unmarried. Adopted or fostered children recognised in the country of origin are included.",
 "_meta": {
-"copertura": 100,
+"copertura": 99,
 "lingua": "en",
 "pagina": "ricongiungimento"
 },
