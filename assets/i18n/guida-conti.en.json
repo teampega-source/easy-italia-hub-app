@@ -49,6 +49,7 @@
 "68aff3a1": "Online account:",
 "68d1c606": "Anti-money-laundering form:",
 "6943f8ee": "Traditional banks offer branches, mortgages and a fuller range of services. They usually require certified residence in Italy.",
+"6d7b1813": "Updated: December 2026",
 "71a9212c": "Go to the bank's website or call your nearest branch. Explain that you want to open an account as a foreign national. Bring",
 "75f6b664": "postal savings book",
 "77afb887": "Traditional bank account",
@@ -77,7 +78,7 @@
 "9c12bdfe": "Opening a bank",
 "9cf1fdbe": "BancoPosta account",
 "_meta": {
-"copertura": 97,
+"copertura": 98,
 "lingua": "en",
 "pagina": "guida-conti"
 },

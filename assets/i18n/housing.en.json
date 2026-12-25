@@ -34,6 +34,7 @@
 "68f63868": "Refusing to rent to you because of your nationality or religion is unlawful. If it happens you can report it to UNAR (the national anti-discrimination office).",
 "6c77d908": "No discrimination",
 "6d2a8a66": "Almost always required when you move in.",
+"6d7b1813": "Updated: December 2026",
 "72ae2a57": "a written justification is required.",
 "77ca2b5d": "Temporary contract",
 "798b9b9f": "References",
@@ -50,7 +51,7 @@
 "9cc63da8": "Estate agencies",
 "9d6910c9": "Payslips / income",
 "_meta": {
-"copertura": 99,
+"copertura": 100,
 "lingua": "en",
 "pagina": "housing"
 },
