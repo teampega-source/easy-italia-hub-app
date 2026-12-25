@@ -1053,5 +1053,30 @@
   "Flights & hotels",
   "ගුවන් ටිකට් සහ හෝටල්",
   "விமானங்கள் & ஹோட்டல்கள்"
+ ],
+ "Sottomenu Community": [
+  "Community submenu",
+  "ප්‍රජාව උපමෙනුව",
+  "சமூகம் துணை பட்டி"
+ ],
+ "Sottomenu Percorso": [
+  "Journey submenu",
+  "මගේ ගමන උපමෙනුව",
+  "என் பயணம் துணை பட்டி"
+ ],
+ "Sottomenu News": [
+  "News submenu",
+  "පුවත් උපමෙනුව",
+  "செய்திகள் துணை பட்டி"
+ ],
+ "Sottomenu Voli": [
+  "Money & Travel submenu",
+  "මුදල් සහ ගමන් උපමෙනුව",
+  "பணம் & பயணம் துணை பட்டி"
+ ],
+ "Sottomenu Servizi": [
+  "Services submenu",
+  "සේවා උපමෙනුව",
+  "சேவைகள் துணை பட்டி"
  ]
 }
