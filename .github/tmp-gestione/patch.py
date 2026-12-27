@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Ricompone gestione.html dalle parti e aggiorna INSTALLA.sql + documentazione.
-import base64, gzip
+import gzip
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -14,8 +14,8 @@ def rw(rel, fn):
         print("aggiornato", rel)
 
 tmp = ROOT / ".github/tmp-gestione"
-b64 = "".join((tmp / ("part%d.b64" % i)).read_text().strip() for i in (1, 2, 3))
-html = gzip.decompress(base64.b64decode(b64))
+blob = b"".join((tmp / ("part%d.b64" % i)).read_bytes() for i in (1, 2, 3))
+html = gzip.decompress(blob)
 (ROOT / "gestione.html").write_bytes(html)
 print("scritto gestione.html", len(html), "byte")
 
