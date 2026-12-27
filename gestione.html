@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Gestione · Easy Italia Hub</title>
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
+<style>
+  :root{
+    --bg:#f3f5f4; --panel:#ffffff; --ink:#12201a; --muted:#5c6b63; --line:#dfe5e1;
+    --brand:#0f3d2b; --green:#1f9d55; --green-d:#177a41; --green-soft:#e6f4ec;
+    --gold:#b98a24; --gold-soft:#faf3e2; --red:#b4332b; --red-soft:#fbeceb;
+    --blue:#2a5d9f; --blue-soft:#e9f0fa; --radius:14px;
+    --shadow:0 1px 2px rgba(16,32,24,.05), 0 8px 24px rgba(16,32,24,.06);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+  [hidden]{display:none !important}
+  a{color:var(--green-d)}
+  button{font:inherit;cursor:pointer}
+  input,select,textarea{font:inherit;color:inherit}
+
+  /* ── Boot / accesso ── */
+  .center{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+  .auth-card{width:100%;max-width:400px;background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:30px 28px}
+  .brandmark{width:46px;height:46px;border-radius:12px;background:var(--brand);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;letter-spacing:.5px;font-size:15px}
+  .auth-card h1{font-size:21px;margin:16px 0 4px;letter-spacing:-.01em}
+  .auth-card p.sub{margin:0 0 20px;color:var(--muted);font-size:14px}
+  .field{display:block;margin-bottom:14px}
+  .field span{display:block;font-size:13px;font-weight:600;margin-bottom:5px}
+  .field input,.field select,.field textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;outline:none}
+  .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(31,157,85,.14)}
+  .field textarea{min-height:84px;resize:vertical}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid transparent;border-radius:10px;padding:9px 14px;font-weight:600;font-size:14px;background:var(--green);color:#fff;text-decoration:none}
+  .btn:hover{background:var(--green-d)}
+  .btn:disabled{opacity:.55;cursor:default}
+  .btn.block{width:100%}
+  .btn.ghost{background:#fff;border-color:var(--line);color:var(--ink)}
+  .btn.ghost:hover{background:#f2f5f3}
+  .btn.sm{padding:5px 10px;font-size:13px;border-radius:8px}
+  .btn.danger{background:#fff;border-color:#efc9c5;color:var(--red)}
+  .btn.danger:hover{background:var(--red-soft)}
+  .err{color:var(--red);font-size:13.5px;margin:10px 0 0;min-height:18px}
+  .auth-foot{margin-top:18px;font-size:13px;color:var(--muted)}
+  .auth-foot a{color:var(--ink);font-weight:600}
+
+  /* ── App ── */
+  .shell{display:flex;min-height:100vh}
+  .side{width:232px;flex:0 0 232px;background:var(--brand);color:#dfe9e3;display:flex;flex-direction:column;padding:18px 12px;position:sticky;top:0;height:100vh}
+  .side .top{display:flex;align-items:center;gap:10px;padding:4px 8px 16px}
+  .side .top .brandmark{width:34px;height:34px;border-radius:9px;background:#1c5a41;font-size:12px}
+  .side .top b{font-size:15px;color:#fff;letter-spacing:.01em}
+  .side .top small{display:block;font-weight:400;font-size:11.5px;color:#9fb7aa}
+  .nav{display:flex;flex-direction:column;gap:2px;overflow-y:auto;flex:1}
+  .nav button{display:flex;align-items:center;gap:9px;width:100%;background:transparent;border:0;color:#cfe0d6;text-align:left;padding:9px 10px;border-radius:9px;font-size:14px;font-weight:500}
+  .nav button:hover{background:rgba(255,255,255,.07);color:#fff}
+  .nav button.on{background:#1c5a41;color:#fff;font-weight:600}
+  .nav .emoji{width:18px;text-align:center;font-size:14px}
+  .side .foot{border-top:1px solid rgba(255,255,255,.12);padding:12px 8px 0;margin-top:10px;font-size:12.5px}
+  .side .foot .who{color:#fff;font-weight:600;font-size:13px;word-break:break-all}
+  .side .foot .role{color:#9fb7aa;font-size:11.5px;margin:1px 0 9px;text-transform:uppercase;letter-spacing:.06em}
+  .side .foot .links{display:flex;flex-direction:column;gap:6px}
+  .side .foot a,.side .foot button{color:#cfe0d6;background:none;border:0;padding:0;text-align:left;font-size:12.5px;text-decoration:none;font-weight:500}
+  .side .foot a:hover,.side .foot button:hover{color:#fff;text-decoration:underline}
+
+  .main{flex:1;min-width:0;display:flex;flex-direction:column}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:20px 28px 0}
+  .topbar h2{margin:0;font-size:22px;letter-spacing:-.015em}
+  .topbar p{margin:2px 0 0;color:var(--muted);font-size:13.5px}
+  .content{padding:20px 28px 48px;max-width:1120px;width:100%}
+  .mobnav{display:none}
+
+  /* ── Componenti ── */
+  .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:12px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px 15px;box-shadow:var(--shadow)}
+  .stat .k{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600}
+  .stat .v{font-size:27px;font-weight:750;letter-spacing:-.02em;margin-top:4px;line-height:1.15}
+  .stat .s{font-size:12.5px;color:var(--muted);margin-top:2px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px 18px;margin-bottom:14px}
+  .panel h3{margin:0 0 10px;font-size:15.5px}
+  .toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:14px}
+  .toolbar .grow{flex:1;min-width:160px}
+  .toolbar input[type=search],.toolbar input[type=text]{padding:8px 11px;border:1px solid var(--line);border-radius:9px;background:#fff;width:100%;max-width:320px}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+  .checks{display:flex;gap:18px;flex-wrap:wrap;margin:2px 0 12px;font-size:14px}
+  .checks label{display:flex;align-items:center;gap:7px}
+  .form-actions{display:flex;gap:8px;margin-top:12px}
+  .item{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px 16px;margin-bottom:10px}
+  .item h4{margin:0 0 3px;font-size:15.5px;letter-spacing:-.01em}
+  .meta{color:var(--muted);font-size:13px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
+  .body-txt{margin:8px 0 0;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+  .badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+  .badge{display:inline-flex;align-items:center;font-size:11.5px;font-weight:650;padding:2px 8px;border-radius:99px;border:1px solid var(--line);background:#f6f8f7;color:#3d4d45;white-space:nowrap}
+  .badge.g{background:var(--green-soft);border-color:#bfe3cf;color:var(--green-d)}
+  .badge.y{background:var(--gold-soft);border-color:#ecd9ae;color:#7c5c11}
+  .badge.r{background:var(--red-soft);border-color:#efc9c5;color:var(--red)}
+  .badge.b{background:var(--blue-soft);border-color:#c9d9f0;color:var(--blue)}
+  .actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:11px}
+  .empty{padding:26px 16px;text-align:center;color:var(--muted);background:var(--panel);border:1px dashed var(--line);border-radius:var(--radius);font-size:14px}
+  .loading{padding:24px;color:var(--muted);font-size:14px}
+  .replies{border-top:1px solid var(--line);margin-top:12px;padding-top:10px}
+  .reply{padding:8px 0;border-bottom:1px solid #edf1ee;font-size:14px}
+  .reply:last-child{border-bottom:0}
+  .reply .meta{margin-top:2px}
+  .reply p{margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+  .tablewrap{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #edf1ee;vertical-align:top}
+  th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+  td.ell{max-width:280px;overflow-wrap:anywhere}
+  .note{font-size:13px;color:var(--muted);background:#f7f9f8;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:14px}
+  #toast{position:fixed;right:18px;bottom:18px;z-index:50;background:#12201a;color:#fff;padding:10px 14px;border-radius:10px;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.25);max-width:min(420px,calc(100vw - 36px))}
+  #toast.bad{background:var(--red)}
+
+  @media (max-width:820px){
+    .shell{flex-direction:column}
+    .side{display:none}
+    .mobnav{display:flex;gap:6px;overflow-x:auto;padding:10px 14px;background:var(--brand);position:sticky;top:0;z-index:10}
+    .mobnav button{flex:0 0 auto;background:transparent;border:0;color:#cfe0d6;font-size:13.5px;font-weight:600;padding:7px 10px;border-radius:8px;white-space:nowrap}
+    .mobnav button.on{background:#1c5a41;color:#fff}
+    .mobfoot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 14px;background:#0b2c20;color:#9fb7aa;font-size:12px}
+    .mobfoot button{background:none;border:0;color:#dfe9e3;font-size:12.5px;font-weight:600}
+    .topbar{padding:16px 16px 0}
+    .content{padding:14px 16px 40px}
+    .row,.row3{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+
+<div id="boot" class="center"><div style="color:#5c6b63">Caricamento…</div></div>
+
+<section id="login-view" class="center" hidden>
+  <div class="auth-card">
+    <div class="brandmark">EIH</div>
+    <h1>Gestione Easy Italia Hub</h1>
+    <p class="sub">Area riservata al titolare e ai collaboratori.</p>
+    <form id="login-form" novalidate>
+      <label class="field"><span>Email</span><input type="email" id="login-email" autocomplete="username" required></label>
+      <label class="field"><span>Password</span><input type="password" id="login-pass" autocomplete="current-password" required></label>
+      <button class="btn block" type="submit" id="login-btn">Entra</button>
+      <p class="err" id="login-err" role="alert"></p>
+    </form>
+    <p class="auth-foot">Usa l'email e la password del tuo account Easy Italia Hub. Non hai un account? <a href="/registrati">Registrati sul sito</a>, poi torna qui.</p>
+  </div>
+</section>
+
+<section id="denied-view" class="center" hidden>
+  <div class="auth-card">
+    <div class="brandmark">EIH</div>
+    <h1>Accesso riservato</h1>
+    <p class="sub" id="denied-msg">Questo account non è nell'elenco dei collaboratori.</p>
+    <button class="btn block ghost" id="denied-out">Esci</button>
+  </div>
+</section>
+
+<div id="app" class="shell" hidden>
+  <aside class="side">
+    <div class="top">
+      <div class="brandmark">EIH</div>
+      <div><b>Gestione</b><small>Easy Italia Hub</small></div>
+    </div>
+    <nav class="nav" id="nav-desktop"></nav>
+    <div class="foot">
+      <div class="who" id="who-email"></div>
+      <div class="role" id="who-role"></div>
+      <div class="links">
+        <a href="/" target="_blank" rel="noopener">Apri il sito ↗</a>
+        <button type="button" id="logout-desktop">Esci</button>
+      </div>
+    </div>
+  </aside>
+  <div class="main">
+    <div class="mobnav" id="nav-mobile"></div>
+    <div class="mobfoot"><span id="who-email-mobile"></span><button type="button" id="logout-mobile">Esci</button></div>
+    <div class="topbar">
+      <div>
+        <h2 id="page-title">Panoramica</h2>
+        <p id="page-sub"></p>
+      </div>
+    </div>
+    <main class="content" id="content"></main>
+  </div>
+</div>
+
+<div id="toast" hidden role="status"></div>
+
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/+esm';
+
+const $ = (s, r = document) => r.querySelector(s);
+const state = { sb: null, user: null, email: '', role: '', admins: [], tab: 'panoramica', openPost: null, search: '', cache: {} };
+
+const TABS = [
+  ['panoramica', '📊', 'Panoramica', 'Numeri del sito e stato del database'],
+  ['lavoro', '💼', 'Lavoro', 'Bacheca offerte di lavoro: pubblica, metti in bozza, elimina'],
+  ['mercatino', '🛒', 'Mercatino', 'Annunci della comunità: controlla, metti in evidenza, archivia'],
+  ['forum', '💬', 'Forum', 'Discussioni e risposte: controlla e modera'],
+  ['iscritti', '📬', 'Iscritti', 'Newsletter e avvisi voli'],
+  ['utenti', '👥', 'Utenti', 'Profili registrati sul sito'],
+  ['notizie', '📰', 'Notizie', 'Archivio news_items (la pagina News usa i feed RSS live)'],
+  ['collaboratori', '🔑', 'Collaboratori', 'Chi può entrare in questo ambiente'],
+];
+
+const CT = { indeterminato: 'Tempo indeterminato', determinato: 'Tempo determinato', stagionale: 'Stagionale', tirocinio: 'Tirocinio', occasionale: 'Occasionale' };
+const SC = { full: 'Tempo pieno', part: 'Part-time' };
+const CATS = { permesso: 'Permesso', lavoro: 'Lavoro', casa: 'Casa', salute: 'Salute', studio: 'Studio', famiglia: 'Famiglia', altro: 'Altro' };
+const ADS_CAT = { community: 'Community', lavoro: 'Lavoro', affitto: 'Affitto', auto: 'Auto', servizi: 'Servizi', vendita: 'Vendita', elettronica: 'Elettronica', casa: 'Casa', altro: 'Altro' };
+
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function safeUrl(u) { return /^https?:\/\//i.test(String(u || '')) ? String(u) : ''; }
+function fd(v) { if (!v) return '—'; const d = new Date(v); return isNaN(d) ? esc(v) : d.toLocaleDateString('it-IT', { day: '2-digit', month: 'short', year: 'numeric' }); }
+function fdt(v) { if (!v) return '—'; const d = new Date(v); return isNaN(d) ? esc(v) : d.toLocaleDateString('it-IT', { day: '2-digit', month: 'short', year: 'numeric' }) + ' ' + d.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' }); }
+function ago(v) { if (!v) return ''; const d = new Date(v); if (isNaN(d)) return ''; const g = Math.floor((Date.now() - d.getTime()) / 86400000); if (g < 1) return 'oggi'; if (g === 1) return 'ieri'; return g + ' giorni fa'; }
+
+let toastTimer = null;
+function toast(msg, bad = false) {
+  const t = $('#toast');
+  t.textContent = msg;
+  t.className = bad ? 'bad' : '';
+  t.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.hidden = true; }, 3200);
+}
+function show(view) {
+  for (const id of ['boot', 'login-view', 'denied-view', 'app']) $('#' + id).hidden = (id !== view);
+}
+
+// ── Avvio ───────────────────────────────────────────────────────
+async function init() {
+  let cfg = null;
+  try { cfg = await fetch('/api/config').then(r => r.ok ? r.json() : null); } catch (e) {}
+  if (!cfg || !cfg.url || !cfg.anonKey) {
+    $('#boot').innerHTML = '<div class="auth-card"><h1>Configurazione mancante</h1><p class="sub">Il sito non ha ancora Supabase configurato.</p></div>';
+    return;
+  }
+  const sb = createClient(cfg.url, cfg.anonKey);
+  state.sb = sb;
+  sb.auth.onAuthStateChange((_ev, session) => { if (session && session.user && session.user.email !== state.email) enter(session); });
+  const { data } = await sb.auth.getSession();
+  await enter(data && data.session);
+}
+
+async function enter(session) {
+  if (!session || !session.user) { state.user = null; state.email = ''; show('login-view'); return; }
+  state.user = session.user;
+  state.email = (session.user.email || '').trim();
+  let rows = null;
+  try {
+    const res = await state.sb.from('admin_emails').select('email,role,note,created_at').order('email');
+    if (!res.error) rows = res.data || [];
+  } catch (e) {}
+  if (!rows || !rows.length) {
+    $('#denied-msg').textContent = 'L\'account ' + state.email + ' non è nell\'elenco dei collaboratori. Chiedi al titolare di aggiungerti.';
+    show('denied-view');
+    return;
+  }
+  state.admins = rows;
+  const mine = rows.find(r => (r.email || '').toLowerCase() === state.email.toLowerCase());
+  state.role = (mine && mine.role) || 'collaboratore';
+  $('#who-email').textContent = state.email;
+  $('#who-email-mobile').textContent = state.email;
+  $('#who-role').textContent = state.role === 'titolare' ? 'Titolare' : 'Collaboratore';
+  buildNav();
+  show('app');
+  const fromHash = (location.hash || '').replace('#', '');
+  openTab(TABS.some(t => t[0] === fromHash) ? fromHash : 'panoramica');
+}
+
+function buildNav() {
+  const make = (btn) => { btn.type = 'button'; btn.dataset.tab = btn.dataset.tab; return btn; };
+  const d = $('#nav-desktop'); const m = $('#nav-mobile');
+  d.innerHTML = ''; m.innerHTML = '';
+  for (const [id, emoji, label] of TABS) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.dataset.tab = id;
+    b.innerHTML = '<span class="emoji">' + emoji + '</span>' + esc(label);
+    b.addEventListener('click', () => openTab(id));
+    d.appendChild(b);
+    const c = document.createElement('button');
+    c.type = 'button'; c.dataset.tab = id; c.textContent = emoji + ' ' + label;
+    c.addEventListener('click', () => openTab(id));
+    m.appendChild(c);
+  }
+  markNav();
+}
+function markNav() {
+  document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === state.tab));
+}
+
+async function logout() {
+  try { await state.sb.auth.signOut(); } catch (e) {}
+  state.user = null; state.email = ''; state.role = '';
+  show('login-view');
+  $('#login-pass').value = '';
+}
+
+// ── Navigazione ─────────────────────────────────────────────────
+const loaders = {};
+async function openTab(id) {
+  const tab = TABS.find(t => t[0] === id) || TABS[0];
+  state.tab = tab[0];
+  state.openPost = null;
+  state.search = '';
+  if (location.hash !== '#' + state.tab) { try { history.replaceState(null, '', '#' + state.tab); } catch (e) {} }
+  $('#page-title').textContent = tab[2];
+  $('#page-sub').textContent = tab[3];
+  markNav();
+  const c = $('#content');
+  c.innerHTML = '<div class="loading">Caricamento…</div>';
+  try {
+    await loaders[state.tab]();
+  } catch (e) {
+    c.innerHTML = '<div class="empty">Errore nel caricamento: ' + esc(e && e.message || e) + '</div>';
+  }
+}
+function reload() { return openTab(state.tab); }
+
+// ── Panoramica ──────────────────────────────────────────────────
+loaders.panoramica = async () => {
+  const sb = state.sb;
+  const cnt = async (table, filter) => {
+    try {
+      let q = sb.from(table).select('*', { count: 'exact', head: true });
+      if (filter) q = filter(q);
+      const { count, error } = await q;
+      return error ? null : (count || 0);
+    } catch (e) { return null; }
+  };
+  let visite = null, visiteOggi = null, ultime = [];
+  try {
+    const r = await sb.from('visite_giornaliere').select('giorno,reali').order('giorno', { ascending: false }).limit(60);
+    if (!r.error && r.data) {
+      visite = r.data.reduce((s, x) => s + (x.reali || 0), 0);
+      ultime = r.data;
+      const oggi = new Date().toISOString().slice(0, 10);
+      const row = r.data.find(x => x.giorno === oggi);
+      visiteOggi = row ? row.reali : 0;
+    }
+  } catch (e) {}
+  const [profili, newTot, newConf, jobsPub, jobsTot, adsPub, adsTot, postPub, risposte, news, voli] = await Promise.all([
+    cnt('profiles'),
+    cnt('newsletter_subscribers'),
+    cnt('newsletter_subscribers', q => q.is('unsubscribed_at', null)),
+    cnt('jobs', q => q.eq('status', 'published')),
+    cnt('jobs'),
+    cnt('marketplace_ads', q => q.eq('status', 'published')),
+    cnt('marketplace_ads'),
+    cnt('community_posts', q => q.eq('status', 'published')),
+    cnt('community_replies'),
+    cnt('news_items'),
+    cnt('flight_subscribers'),
+  ]);
+  const n = v => v == null ? '—' : String(v).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  const card = (k, v, s) => '<div class="stat"><div class="k">' + esc(k) + '</div><div class="v">' + esc(v) + '</div>' + (s ? '<div class="s">' + esc(s) + '</div>' : '') + '</div>';
+  let bars = '';
+  if (ultime.length) {
+    const max = Math.max(1, ...ultime.slice(0, 14).map(x => x.reali || 0));
+    bars = '<div class="panel"><h3>Visite ultimi giorni</h3><div style="display:flex;align-items:flex-end;gap:6px;height:90px">' +
+      ultime.slice(0, 14).reverse().map(x => {
+        const h = Math.max(3, Math.round(((x.reali || 0) / max) * 84));
+        return '<div title="' + esc(x.giorno + ': ' + (x.reali || 0)) + '" style="flex:1;min-width:8px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px"><div style="width:100%;background:#bfe3cf;border-radius:4px 4px 0 0;height:' + h + 'px"></div><span style="font-size:10px;color:#5c6b63">' + esc(String(x.giorno).slice(8, 10)) + '</span></div>';
+      }).join('') + '</div></div>';
+  }
+  $('#content').innerHTML =
+    '<div class="cards">' +
+      card('Visite totali', n(visite), visiteOggi != null ? 'oggi: ' + n(visiteOggi) : '') +
+      card('Profili', n(profili), 'utenti registrati sul sito') +
+      card('Newsletter', n(newTot), newConf == null ? '' : n(newConf) + ' attivi') +
+      card('Lavoro', n(jobsPub), jobsTot != null ? n(jobsTot) + ' totali in bacheca' : '') +
+      card('Mercatino', n(adsPub), adsTot != null ? n(adsTot) + ' annunci totali' : '') +
+      card('Forum', n(postPub), risposte == null ? '' : n(risposte) + ' risposte') +
+      card('Notizie in archivio', n(news), 'tabella news_items') +
+      card('Avvisi voli', n(voli), 'iscritti agli avvisi') +
+    '</div>' + bars +
+    '<div class="note">I numeri si aggiornano a ogni apertura. Le visite arrivano dal contatore del sito (<code>visite_giornaliere</code>).</div>';
+};
+
+// ── Lavoro ──────────────────────────────────────────────────────
+loaders.lavoro = async () => {
+  const sb = state.sb;
+  const { data, error } = await sb.from('jobs').select('*').order('created_at', { ascending: false }).limit(300);
+  if (error) throw error;
+  const rows = data || [];
+  state.cache.jobs = rows;
+  const opt = (v, label, cur) => '<option value="' + esc(v) + '"' + (cur === v ? ' selected' : '') + '>' + esc(label) + '</option>';
+  const list = rows.length ? rows.map(j => {
+    const b = [];
+    if (j.contract && CT[j.contract]) b.push('<span class="badge b">' + esc(CT[j.contract]) + '</span>');
+    if (j.schedule && SC[j.schedule]) b.push('<span class="badge b">' + esc(SC[j.schedule]) + '</span>');
+    if (j.housing) b.push('<span class="badge">🏠 Con alloggio</span>');
+    if (j.no_experience) b.push('<span class="badge">🎓 Senza esperienza</span>');
+    if (j.status === 'published') b.push('<span class="badge g">Pubblicato</span>');
+    else if (j.status === 'draft') b.push('<span class="badge y">Bozza</span>');
+    else b.push('<span class="badge">' + esc(j.status || '—') + '</span>');
+    if (j.expires_at && new Date(j.expires_at) < new Date()) b.push('<span class="badge r">Scaduto</span>');
+    return '<article class="item"><h4>' + esc(j.title) + '</h4>' +
+      '<div class="meta"><span>' + esc(j.company || '') + (j.city ? ' · ' + esc(j.city) : '') + '</span><span>· ' + fd(j.created_at) + '</span><span>· ' + esc(j.source || 'community') + '</span></div>' +
+      '<div class="badges">' + b.join('') + '</div>' +
+      (j.body ? '<p class="body-txt">' + esc(j.body) + '</p>' : '') +
+      (safeUrl(j.url) ? '<p class="body-txt"><a href="' + esc(safeUrl(j.url)) + '" target="_blank" rel="noopener nofollow">' + esc(j.url) + '</a></p>' : '') +
+      (j.contact ? '<p class="body-txt"><b>Contatto:</b> ' + esc(j.contact) + '</p>' : '') +
+      '<div class="actions">' +
+        (j.status === 'published'
+          ? '<button class="btn sm ghost" data-act="job-status" data-id="' + esc(j.id) + '" data-status="draft">Metti in bozza</button>'
+          : '<button class="btn sm" data-act="job-status" data-id="' + esc(j.id) + '" data-status="published">Pubblica</button>') +
+        '<button class="btn sm danger" data-act="job-del" data-id="' + esc(j.id) + '">Elimina</button>' +
+      '</div></article>';
+  }).join('') : '<div class="empty">Nessuna offerta in bacheca. Puoi pubblicarne una dal pulsante “Nuovo lavoro”.</div>';
+
+  $('#content').innerHTML =
+    '<div class="toolbar"><button class="btn" id="job-new">+ Nuovo lavoro</button><span class="note" style="margin:0;flex:1;min-width:200px">Le offerte pubblicate compaiono subito nella pagina Lavoro del sito.</span></div>' +
+    '<form id="job-form" class="panel" hidden>' +
+      '<h3>Nuovo lavoro</h3>' +
+      '<div class="row"><label class="field"><span>Titolo *</span><input name="title" required maxlength="140"></label><label class="field"><span>Azienda</span><input name="company" maxlength="120"></label></div>' +
+      '<div class="row"><label class="field"><span>Città</span><input name="city" maxlength="80"></label><label class="field"><span>Link (annuncio o sito)</span><input name="url" type="url" placeholder="https://…"></label></div>' +
+      '<div class="row3">' +
+        '<label class="field"><span>Contratto</span><select name="contract">' + opt('', 'Non indicato', '') + Object.keys(CT).map(k => opt(k, CT[k], '')).join('') + '</select></label>' +
+        '<label class="field"><span>Orario</span><select name="schedule">' + opt('', 'Non indicato', '') + opt('full', 'Tempo pieno', '') + opt('part', 'Part-time', '') + '</select></label>' +
+        '<label class="field"><span>Contatto *</span><input name="contact" required maxlength="160"></label>' +
+      '</div>' +
+      '<div class="checks"><label><input type="checkbox" name="housing"> Con alloggio</label><label><input type="checkbox" name="no_experience"> Senza esperienza</label></div>' +
+      '<label class="field"><span>Descrizione</span><textarea name="body" maxlength="600"></textarea></label>' +
+      '<div class="row3">' +
+        '<label class="field"><span>Stato</span><select name="status">' + opt('published', 'Pubblicato', 'published') + opt('draft', 'Bozza', '') + '</select></label>' +
+        '<label class="field"><span>Scade dopo</span><select name="days">' + opt('30', '30 giorni', '30') + opt('60', '60 giorni', '') + opt('90', '90 giorni', '') + opt('0', 'Mai', '') + '</select></label>' +
+      '</div>' +
+      '<div class="form-actions"><button class="btn" type="submit">Salva offerta</button><button class="btn ghost" type="button" id="job-cancel">Annulla</button></div>' +
+    '</form>' +
+    '<div id="jobs-list">' + list + '</div>';
+
+  $('#job-new').addEventListener('click', () => { const f = $('#job-form'); f.hidden = false; f.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+  $('#job-cancel').addEventListener('click', () => { $('#job-form').hidden = true; });
+};
+
+// ── Mercatino ───────────────────────────────────────────────────
+loaders.mercatino = async () => {
+  const sb = state.sb;
+  const { data, error } = await sb.from('marketplace_ads').select('*').order('created_at', { ascending: false }).limit(300);
+  if (error) throw error;
+  const rows = data || [];
+  const list = rows.length ? rows.map(a => {
+    const b = [];
+    if (a.status === 'published') b.push('<span class="badge g">Pubblicato</span>');
+    else if (a.status === 'draft') b.push('<span class="badge y">Bozza</span>');
+    else b.push('<span class="badge">' + esc(a.status || '—') + '</span>');
+    if (a.featured_until && new Date(a.featured_until) > new Date()) b.push('<span class="badge y">★ In evidenza fino al ' + fd(a.featured_until) + '</span>');
+    if (a.expires_at && new Date(a.expires_at) < new Date()) b.push('<span class="badge r">Scaduto</span>');
+    return '<article class="item"><h4>' + esc(a.title) + '</h4>' +
+      '<div class="meta"><span>' + esc(ADS_CAT[a.category] || a.category || '—') + '</span>' + (a.city ? '<span>· ' + esc(a.city) + '</span>' : '') + (a.price_text ? '<span>· ' + esc(a.price_text) + '</span>' : '') + '<span>· ' + fd(a.created_at) + '</span></div>' +
+      '<div class="badges">' + b.join('') + '</div>' +
+      (a.body ? '<p class="body-txt">' + esc(a.body) + '</p>' : '') +
+      (a.contact ? '<p class="body-txt"><b>Contatto:</b> ' + esc(a.contact) + '</p>' : '') +
+      '<div class="actions">' +
+        (a.status === 'published'
+          ? '<button class="btn sm ghost" data-act="ad-status" data-id="' + esc(a.id) + '" data-status="archived">Archivia</button>'
+          : '<button class="btn sm" data-act="ad-status" data-id="' + esc(a.id) + '" data-status="published">Pubblica</button>') +
+        '<button class="btn sm ghost" data-act="ad-feature" data-id="' + esc(a.id) + '" data-on="' + (a.featured_until && new Date(a.featured_until) > new Date() ? '1' : '0') + '">' + (a.featured_until && new Date(a.featured_until) > new Date() ? 'Togli evidenza' : '★ In evidenza 7 gg') + '</button>' +
+        '<button class="btn sm danger" data-act="ad-del" data-id="' + esc(a.id) + '">Elimina</button>' +
+      '</div></article>';
+  }).join('') : '<div class="empty">Nessun annuncio nel mercatino.</div>';
+  $('#content').innerHTML =
+    '<div class="note">Gli annunci li pubblicano gli utenti dal sito. Qui puoi pubblicarli, archiviarli, metterli in evidenza per 7 giorni o eliminarli.</div>' +
+    list;
+};
+
+// ── Forum ───────────────────────────────────────────────────────
+loaders.forum = async () => {
+  const sb = state.sb;
+  const [p, r] = await Promise.all([
+    sb.from('community_posts').select('*').order('created_at', { ascending: false }).limit(200),
+    sb.from('community_replies').select('*').order('created_at', { ascending: true }).limit(1000),
+  ]);
+  if (p.error) throw p.error;
+  const posts = p.data || [];
+  const replies = r.error ? [] : (r.data || []);
+  const byPost = new Map();
+  for (const x of replies) { if (!byPost.has(x.post_id)) byPost.set(x.post_id, []); byPost.get(x.post_id).push(x); }
+  state.cache.replies = byPost;
+  const list = posts.length ? posts.map(x => {
+    const reps = byPost.get(x.id) || [];
+    const open = state.openPost === x.id;
+    const b = [];
+    b.push(x.status === 'published' ? '<span class="badge g">Pubblicato</span>' : x.status === 'archived' ? '<span class="badge">Archiviato</span>' : '<span class="badge y">' + esc(x.status || 'bozza') + '</span>');
+    b.push('<span class="badge">' + esc(CATS[x.category] || x.category || 'Altro') + '</span>');
+    const repHtml = open ? '<div class="replies">' + (reps.length ? reps.map(y =>
+      '<div class="reply"><div class="meta"><b style="color:var(--ink)">' + esc(y.author || 'Anonimo') + '</b>' + (y.is_ai ? ' <span class="badge b">AI</span>' : '') + ' <span>· ' + fdt(y.created_at) + '</span></div>' +
+      '<p>' + esc(y.body) + '</p>' +
+      '<div class="actions"><button class="btn sm danger" data-act="reply-del" data-id="' + esc(y.id) + '" data-post="' + esc(x.id) + '">Elimina risposta</button></div></div>'
+    ).join('') : '<div class="meta">Nessuna risposta.</div>') + '</div>' : '';
+    return '<article class="item"><h4>' + esc(x.title) + '</h4>' +
+      '<div class="meta"><span>' + esc(x.author || 'Anonimo') + '</span><span>· ' + fdt(x.created_at) + '</span><span>· ' + reps.length + (reps.length === 1 ? ' risposta' : ' risposte') + '</span></div>' +
+      '<div class="badges">' + b.join('') + '</div>' +
+      (x.body ? '<p class="body-txt">' + esc(x.body) + '</p>' : '') +
+      '<div class="actions">' +
+        '<button class="btn sm ghost" data-act="post-open" data-id="' + esc(x.id) + '">' + (open ? 'Nascondi risposte' : 'Risposte (' + reps.length + ')') + '</button>' +
+        (x.status === 'published'
+          ? '<button class="btn sm ghost" data-act="post-status" data-id="' + esc(x.id) + '" data-status="archived">Archivia</button>'
+          : '<button class="btn sm" data-act="post-status" data-id="' + esc(x.id) + '" data-status="published">Pubblica</button>') +
+        '<button class="btn sm danger" data-act="post-del" data-id="' + esc(x.id) + '">Elimina</button>' +
+      '</div>' + repHtml + '</article>';
+  }).join('') : '<div class="empty">Nessuna discussione nel forum. Quando gli utenti scrivono dal sito, le trovi qui.</div>';
+  $('#content').innerHTML = list;
+};
+
+// ── Iscritti ────────────────────────────────────────────────────
+loaders.iscritti = async () => {
+  const sb = state.sb;
+  const [n, f] = await Promise.all([
+    sb.from('newsletter_subscribers').select('*').order('created_at', { ascending: false }).limit(2000),
+    sb.from('flight_subscribers').select('*').order('created_at', { ascending: false }).limit(1000),
+  ]);
+  if (n.error) throw n.error;
+  state.cache.news = n.data || [];
+  const flights = f.error ? [] : (f.data || []);
+  const q = (state.search || '').trim().toLowerCase();
+  const news = state.cache.news.filter(x => !q || ((x.email || '') + ' ' + (x.name || '')).toLowerCase().includes(q));
+  const nrows = news.length ? news.map(x => {
+    const st = x.unsubscribed_at ? '<span class="badge r">Disiscritto</span>' : x.confirmed ? '<span class="badge g">Confermato</span>' : '<span class="badge y">Da confermare</span>';
+    return '<tr><td class="ell">' + esc(x.email) + '</td><td>' + esc(x.name || '—') + '</td><td>' + esc((x.lang || '—').toUpperCase()) + '</td><td>' + st + '</td><td>' + fd(x.created_at) + '</td>' +
+      '<td><button class="btn sm danger" data-act="news-del" data-id="' + esc(x.id) + '">Elimina</button></td></tr>';
+  }).join('') : '<tr><td colspan="6" style="color:var(--muted)">Nessun iscritto' + (q ? ' con questa ricerca' : '') + '.</td></tr>';
+  const frows = flights.length ? flights.map(x =>
+    '<tr><td class="ell">' + esc(x.email) + '</td><td>' + esc(x.origin || '—') + ' → ' + esc(x.destination || 'CMB') + '</td><td>' + (x.max_price ? '€ ' + esc(x.max_price) : '—') + '</td><td>' + (x.active === false ? '<span class="badge">Inattivo</span>' : '<span class="badge g">Attivo</span>') + '</td><td>' + fd(x.created_at) + '</td></tr>'
+  ).join('') : '<tr><td colspan="5" style="color:var(--muted)">Nessun iscritto agli avvisi voli.</td></tr>';
+  $('#content').innerHTML =
+    '<div class="panel"><div class="toolbar" style="margin-bottom:10px"><h3 style="margin:0;flex:1">Newsletter <span class="badge">' + state.cache.news.length + '</span></h3>' +
+      '<input type="search" id="iss-search" placeholder="Cerca email o nome…" value="' + esc(state.search) + '">' +
+      '<button class="btn sm ghost" id="iss-csv">Scarica CSV</button></div>' +
+      '<div class="tablewrap"><table><thead><tr><th>Email</th><th>Nome</th><th>Lingua</th><th>Stato</th><th>Iscritto</th><th></th></tr></thead><tbody>' + nrows + '</tbody></table></div></div>' +
+    '<div class="panel"><h3>Avvisi voli <span class="badge">' + flights.length + '</span></h3>' +
+      '<div class="tablewrap"><table><thead><tr><th>Email</th><th>Rotta</th><th>Prezzo max</th><th>Stato</th><th>Iscritto</th></tr></thead><tbody>' + frows + '</tbody></table></div></div>';
+  const search = $('#iss-search');
+  if (search) search.addEventListener('input', () => { state.search = search.value; clearTimeout(search._t); search._t = setTimeout(() => { loaders.iscritti(); const s2 = $('#iss-search'); if (s2) { s2.focus(); } }, 250); });
+  const csv = $('#iss-csv');
+  if (csv) csv.addEventListener('click', () => {
+    const rows = [['email', 'nome', 'lingua', 'confermato', 'disiscritto', 'iscritto']];
+    for (const x of (state.search ? news : state.cache.news)) rows.push([x.email || '', x.name || '', x.lang || '', x.confirmed ? 'si' : 'no', x.unsubscribed_at ? 'si' : 'no', x.created_at || '']);
+    const text = rows.map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(';')).join('\r\n');
+    const blob = new Blob(['\ufeff' + text], { type: 'text/csv;charset=utf-8' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'newsletter-easyitaliahub.csv'; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  });
+};
+
+// ── Utenti ──────────────────────────────────────────────────────
+loaders.utenti = async () => {
+  const sb = state.sb;
+  const { data, error } = await sb.from('profiles').select('*').order('created_at', { ascending: false }).limit(2000);
+  if (error) throw error;
+  state.cache.profili = data || [];
+  const q = (state.search || '').trim().toLowerCase();
+  const rows = state.cache.profili.filter(x => !q || ((x.full_name || '') + ' ' + (x.city || '')).toLowerCase().includes(q));
+  const body = rows.length ? rows.map(x =>
+    '<tr><td>' + esc(x.full_name || '—') + '</td><td>' + esc(x.city || '—') + '</td><td>' + esc((x.lang || '—').toUpperCase()) + '</td><td>' + fd(x.created_at) + '</td></tr>'
+  ).join('') : '<tr><td colspan="4" style="color:var(--muted)">' + (state.cache.profili.length ? 'Nessun profilo con questa ricerca.' : 'Nessun utente registrato per ora.') + '</td></tr>';
+  $('#content').innerHTML =
+    '<div class="panel"><div class="toolbar" style="margin-bottom:10px"><h3 style="margin:0;flex:1">Profili <span class="badge">' + state.cache.profili.length + '</span></h3><input type="search" id="u-search" placeholder="Cerca nome o città…" value="' + esc(state.search) + '"></div>' +
+    '<div class="tablewrap"><table><thead><tr><th>Nome</th><th>Città</th><th>Lingua</th><th>Registrato</th></tr></thead><tbody>' + body + '</tbody></table></div></div>';
+  const s = $('#u-search');
+  if (s) s.addEventListener('input', () => { state.search = s.value; clearTimeout(s._t); s._t = setTimeout(() => { loaders.utenti(); const s2 = $('#u-search'); if (s2) s2.focus(); }, 250); });
+};
+
+// ── Notizie ─────────────────────────────────────────────────────
+loaders.notizie = async () => {
+  const sb = state.sb;
+  const { data, error } = await sb.from('news_items').select('*').order('published_at', { ascending: false }).limit(300);
+  if (error) throw error;
+  const rows = data || [];
+  const list = rows.length ? rows.map(x =>
+    '<article class="item"><h4>' + (safeUrl(x.link) ? '<a href="' + esc(safeUrl(x.link)) + '" target="_blank" rel="noopener">' + esc(x.title) + '</a>' : esc(x.title)) + '</h4>' +
+    '<div class="meta"><span>' + esc(x.source || '—') + '</span><span>· ' + fd(x.published_at || x.created_at) + '</span></div>' +
+    (x.description ? '<p class="body-txt">' + esc(x.description) + '</p>' : '') +
+    '<div class="actions"><button class="btn sm danger" data-act="newsitem-del" data-id="' + esc(x.id) + '">Elimina</button></div></article>'
+  ).join('') : '<div class="empty">Nessuna notizia in archivio.</div>';
+  $('#content').innerHTML =
+    '<div class="toolbar"><button class="btn" id="ni-new">+ Aggiungi notizia</button><span class="note" style="margin:0;flex:1;min-width:200px">La pagina News del sito mostra i feed RSS ufficiali in tempo reale. Questa tabella è l’archivio <code>news_items</code> (usato dai workflow).</span></div>' +
+    '<form id="ni-form" class="panel" hidden>' +
+      '<h3>Nuova notizia</h3>' +
+      '<div class="row"><label class="field"><span>Titolo *</span><input name="title" required maxlength="200"></label><label class="field"><span>Link *</span><input name="link" type="url" required placeholder="https://…"></label></div>' +
+      '<div class="row"><label class="field"><span>Fonte</span><input name="source" maxlength="120" placeholder="es. INPS"></label><label class="field"><span>Data</span><input name="date" type="date"></label></div>' +
+      '<label class="field"><span>Descrizione</span><textarea name="description" maxlength="600"></textarea></label>' +
+      '<div class="form-actions"><button class="btn" type="submit">Salva notizia</button><button class="btn ghost" type="button" id="ni-cancel">Annulla</button></div>' +
+    '</form>' + list;
+  $('#ni-form').elements.date.value = new Date().toISOString().slice(0, 10);
+  $('#ni-new').addEventListener('click', () => { const f = $('#ni-form'); f.hidden = false; f.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+  $('#ni-cancel').addEventListener('click', () => { $('#ni-form').hidden = true; });
+};
+
+// ── Collaboratori ───────────────────────────────────────────────
+loaders.collaboratori = async () => {
+  const sb = state.sb;
+  const { data, error } = await sb.from('admin_emails').select('*').order('created_at');
+  if (error) throw error;
+  const rows = data || [];
+  state.admins = rows;
+  const owner = state.role === 'titolare';
+  const list = rows.map(x => {
+    const self = (x.email || '').toLowerCase() === state.email.toLowerCase();
+    return '<tr><td class="ell">' + esc(x.email) + (self ? ' <span class="badge b">tu</span>' : '') + '</td><td>' + (x.role === 'titolare' ? '<span class="badge y">Titolare</span>' : '<span class="badge">Collaboratore</span>') + '</td><td>' + esc(x.note || '—') + '</td><td>' + fd(x.created_at) + '</td>' +
+      '<td>' + (owner && !self ? '<button class="btn sm danger" data-act="admin-del" data-email="' + esc(x.email) + '">Rimuovi</button>' : '') + '</td></tr>';
+  }).join('');
+  $('#content').innerHTML =
+    '<div class="note">Chi entra qui deve avere un account sul sito con la stessa email. Il <b>titolare</b> può aggiungere e rimuovere collaboratori; il collaboratore può usare tutte le altre schede.</div>' +
+    (owner ? '<form id="adm-form" class="panel"><h3>Aggiungi collaboratore</h3><div class="row3">' +
+      '<label class="field"><span>Email *</span><input name="email" type="email" required placeholder="nome@esempio.it"></label>' +
+      '<label class="field"><span>Ruolo</span><select name="role"><option value="collaboratore">Collaboratore</option><option value="titolare">Titolare</option></select></label>' +
+      '<label class="field"><span>Nota</span><input name="note" maxlength="120" placeholder="facoltativa"></label></div>' +
+      '<div class="form-actions"><button class="btn" type="submit">Aggiungi</button></div></form>' : '') +
+    '<div class="panel"><h3>Elenco <span class="badge">' + rows.length + '</span></h3><div class="tablewrap"><table><thead><tr><th>Email</th><th>Ruolo</th><th>Nota</th><th>Aggiunto</th><th></th></tr></thead><tbody>' + list + '</tbody></table></div></div>';
+};
+
+// ── Azioni (delega eventi) ──────────────────────────────────────
+const content = $('#content');
+
+content.addEventListener('click', async (e) => {
+  const btn = e.target.closest('[data-act]');
+  if (!btn) return;
+  const act = btn.dataset.act;
+  const id = btn.dataset.id;
+  const sb = state.sb;
+  try {
+    btn.disabled = true;
+    if (act === 'job-status') {
+      const { error } = await sb.from('jobs').update({ status: btn.dataset.status }).eq('id', id);
+      if (error) throw error;
+      toast(btn.dataset.status === 'published' ? 'Offerta pubblicata.' : 'Offerta messa in bozza.');
+      await reload();
+    } else if (act === 'job-del') {
+      if (!confirm('Eliminare questa offerta di lavoro? L’operazione non si può annullare.')) { btn.disabled = false; return; }
+      const { error } = await sb.from('jobs').delete().eq('id', id);
+      if (error) throw error;
+      toast('Offerta eliminata.');
+      await reload();
+    } else if (act === 'ad-status') {
+      const { error } = await sb.from('marketplace_ads').update({ status: btn.dataset.status }).eq('id', id);
+      if (error) throw error;
+      toast(btn.dataset.status === 'published' ? 'Annuncio pubblicato.' : 'Annuncio archiviato.');
+      await reload();
+    } else if (act === 'ad-feature') {
+      const on = btn.dataset.on === '1';
+      const value = on ? null : new Date(Date.now() + 7 * 86400000).toISOString();
+      const { error } = await sb.from('marketplace_ads').update({ featured_until: value }).eq('id', id);
+      if (error) throw error;
+      toast(on ? 'Evidenza tolta.' : 'In evidenza per 7 giorni.');
+      await reload();
+    } else if (act === 'ad-del') {
+      if (!confirm('Eliminare questo annuncio? L’operazione non si può annullare.')) { btn.disabled = false; return; }
+      const { error } = await sb.from('marketplace_ads').delete().eq('id', id);
+      if (error) throw error;
+      toast('Annuncio eliminato.');
+      await reload();
+    } else if (act === 'post-open') {
+      state.openPost = state.openPost === id ? null : id;
+      await loaders.forum();
+    } else if (act === 'post-status') {
+      const { error } = await sb.from('community_posts').update({ status: btn.dataset.status }).eq('id', id);
+      if (error) throw error;
+      toast(btn.dataset.status === 'published' ? 'Discussione pubblicata.' : 'Discussione archiviata.');
+      await reload();
+    } else if (act === 'post-del') {
+      if (!confirm('Eliminare questa discussione e tutte le sue risposte?')) { btn.disabled = false; return; }
+      const { error } = await sb.from('community_posts').delete().eq('id', id);
+      if (error) throw error;
+      toast('Discussione eliminata.');
+      await reload();
+    } else if (act === 'reply-del') {
+      if (!confirm('Eliminare questa risposta?')) { btn.disabled = false; return; }
+      const { error } = await sb.from('community_replies').delete().eq('id', id);
+      if (error) throw error;
+      state.openPost = btn.dataset.post || null;
+      toast('Risposta eliminata.');
+      await loaders.forum();
+    } else if (act === 'news-del') {
+      if (!confirm('Eliminare questo iscritto alla newsletter?')) { btn.disabled = false; return; }
+      const { error } = await sb.from('newsletter_subscribers').delete().eq('id', id);
+      if (error) throw error;
+      toast('Iscritto eliminato.');
+      await reload();
+    } else if (act === 'newsitem-del') {
+      if (!confirm('Eliminare questa notizia dall’archivio?')) { btn.disabled = false; return; }
+      const { error } = await sb.from('news_items').delete().eq('id', id);
+      if (error) throw error;
+      toast('Notizia eliminata.');
+      await reload();
+    } else if (act === 'admin-del') {
+      const em = btn.dataset.email;
+      if (!confirm('Rimuovere ' + em + ' dai collaboratori?')) { btn.disabled = false; return; }
+      const { error } = await sb.from('admin_emails').delete().eq('email', em);
+      if (error) throw error;
+      toast('Collaboratore rimosso.');
+      await reload();
+    }
+  } catch (err) {
+    toast('Errore: ' + (err && err.message ? err.message : 'operazione non riuscita'), true);
+    if (btn) btn.disabled = false;
+  }
+});
+
+content.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const f = e.target;
+  const sb = state.sb;
+  const val = n => (f.elements[n] ? String(f.elements[n].value || '').trim() : '');
+  try {
+    const submit = f.querySelector('button[type=submit]');
+    if (submit) submit.disabled = true;
+    if (f.id === 'job-form') {
+      const days = parseInt(val('days'), 10) || 0;
+      const row = {
+        user_id: state.user.id,
+        title: val('title'),
+        company: val('company') || null,
+        city: val('city') || null,
+        url: val('url') || null,
+        contact: val('contact'),
+        contract: val('contract') || null,
+        schedule: val('schedule') || null,
+        housing: !!(f.elements.housing && f.elements.housing.checked),
+        no_experience: !!(f.elements.no_experience && f.elements.no_experience.checked),
+        body: val('body') || null,
+        status: val('status') || 'published',
+        source: 'redazione',
+        expires_at: days ? new Date(Date.now() + days * 86400000).toISOString() : null,
+      };
+      if (!row.title || !row.contact) { toast('Titolo e contatto sono obbligatori.', true); if (submit) submit.disabled = false; return; }
+      const { error } = await sb.from('jobs').insert(row);
+      if (error) throw error;
+      toast('Offerta salvata.');
+      await reload();
+    } else if (f.id === 'ni-form') {
+      const row = { title: val('title'), link: val('link'), description: val('description') || null, source: val('source') || null, published_at: val('date') || null };
+      if (!row.title || !row.link) { toast('Titolo e link sono obbligatori.', true); if (submit) submit.disabled = false; return; }
+      const { error } = await sb.from('news_items').insert(row);
+      if (error) throw error;
+      toast('Notizia salvata.');
+      await reload();
+    } else if (f.id === 'adm-form') {
+      const email = val('email').toLowerCase();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { toast('Email non valida.', true); if (submit) submit.disabled = false; return; }
+      const { error } = await sb.from('admin_emails').insert({ email, role: val('role') || 'collaboratore', note: val('note') || null });
+      if (error) throw error;
+      toast('Collaboratore aggiunto. Deve accedere con l’account del sito che usa ' + email + '.');
+      await reload();
+    }
+  } catch (err) {
+    toast('Errore: ' + (err && err.message ? err.message : 'salvataggio non riuscito'), true);
+    const submit = f.querySelector('button[type=submit]');
+    if (submit) submit.disabled = false;
+  }
+});
+
+// ── Login / logout ──────────────────────────────────────────────
+$('#login-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const email = $('#login-email').value.trim();
+  const pass = $('#login-pass').value;
+  const err = $('#login-err');
+  err.textContent = '';
+  if (!email || !pass) { err.textContent = 'Inserisci email e password.'; return; }
+  const btn = $('#login-btn');
+  btn.disabled = true; btn.textContent = 'Accesso…';
+  try {
+    const { error } = await state.sb.auth.signInWithPassword({ email, password: pass });
+    if (error) {
+      const m = String(error.message || '');
+      err.textContent = /invalid login credentials/i.test(m) ? 'Email o password non corretti.' : /email not confirmed/i.test(m) ? 'Devi prima confermare l’email (controlla la posta).' : 'Accesso non riuscito. Riprova.';
+    }
+  } catch (ex) {
+    err.textContent = 'Accesso non riuscito. Controlla la connessione e riprova.';
+  } finally {
+    btn.disabled = false; btn.textContent = 'Entra';
+  }
+});
+$('#denied-out').addEventListener('click', logout);
+$('#logout-desktop').addEventListener('click', logout);
+$('#logout-mobile').addEventListener('click', logout);
+window.addEventListener('hashchange', () => {
+  if ($('#app').hidden) return;
+  const h = (location.hash || '').replace('#', '');
+  if (h && h !== state.tab && TABS.some(t => t[0] === h)) openTab(h);
+});
+
+init();
+</script>
+</body>
+</html>

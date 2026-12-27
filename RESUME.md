@@ -67,6 +67,7 @@ conto l'effetto sul posizionamento delle ricerche italiane.
 ### Aperto / bloccato
 - **Voli Amadeus** — tralasciato per decisione utente (2/7). `api/flights.js` resta in demo; riattivabile con `AMADEUS_CLIENT_ID`/`AMADEUS_CLIENT_SECRET`.
 - **Stripe** — `abbonamenti.html` è vetrina; flusso reale richiede `STRIPE_SECRET_KEY` + `STRIPE_WEBHOOK_SECRET`.
+- **Ambiente di gestione** — `/gestione` (pagina statica `gestione.html`): login Supabase, tabella `admin_emails` (titolare: wasapeiris@gmail.com). Gestisce iscritti, visite, lavori, mercatino, forum, utenti, notizie e collaboratori. Migration-016.
 - **Supabase, da completare (dati dell'utente):** `TURNSTILE_SECRET_KEY` (captcha Auth), SMTP Resend in Supabase (email di registrazione), Google OAuth (client id/secret), secret GitHub Actions `CRON_SECRET` per la newsletter del lunedì, credenziali n8n aggiornate al nuovo progetto.
 
 ## Note ambiente
