@@ -1,7 +1,7 @@
 -- ═══════════════════════════════════════════════════════════════
 -- INSTALLA.sql — installazione completa di Supabase per Easy Italia Hub
 --
--- Cosa contiene: schema.sql + tutte le migrazioni 001-013, in ordine.
+-- Cosa contiene: schema.sql + tutte le migrazioni 001-014, in ordine.
 -- Quando usarlo: su un progetto Supabase NUOVO (o vuoto).
 -- Come usarlo: Supabase → SQL Editor → New query → incolla tutto → Run.
 -- Crea anche il bucket privato "documents" e le viste statistiche dashboard.
@@ -1407,6 +1407,46 @@ revoke all on public.v_stat_profili_giorno    from public, anon, authenticated;
 revoke all on public.v_stat_newsletter_giorno from public, anon, authenticated;
 revoke all on public.v_stat_totali            from public, anon, authenticated;
 
+grant select on public.v_stat_visite_giorno     to service_role;
+grant select on public.v_stat_iscrizioni_giorno to service_role;
+grant select on public.v_stat_profili_giorno    to service_role;
+grant select on public.v_stat_newsletter_giorno to service_role;
+grant select on public.v_stat_totali            to service_role;
+
+
+-- ═══════════════════════════════════════════════════════════════
+-- PARTE: migration-014 - permessi ruoli API (nuovi progetti Supabase)
+-- ═══════════════════════════════════════════════════════════════
+grant all on all tables in schema public to anon, authenticated, service_role;
+grant all on all sequences in schema public to anon, authenticated, service_role;
+grant execute on all functions in schema public to anon, authenticated, service_role;
+
+-- Funzioni dei trigger e RPC: esecuzione solo dove serve.
+revoke execute on function public.handle_new_user() from public, anon, authenticated;
+revoke execute on function public.set_updated_at() from public, anon, authenticated;
+revoke all on function public.visite_registra(boolean) from public, anon, authenticated;
+grant execute on function public.visite_registra(boolean) to service_role;
+
+-- Mercatino: anon legge tutte le colonne TRANNE "contact".
+revoke select on public.marketplace_ads from anon;
+grant select (id, user_id, category, title, body, price_cents, price_text,
+              city, status, created_at, updated_at, expires_at, featured_until)
+  on public.marketplace_ads to anon;
+
+-- Tabelle riservate (lettura/scrittura solo lato server o solo owner).
+revoke all on public.push_subscriptions from anon;
+revoke all on public.app_secrets from anon, authenticated;
+revoke all on public.newsletter_subscribers from anon, authenticated;
+revoke insert, update, delete on public.subscriptions from anon, authenticated;
+revoke all on public.content_calendar from anon, authenticated;
+revoke all on public.news_items from anon, authenticated;
+
+-- Viste statistiche: solo service_role.
+revoke all on public.v_stat_visite_giorno     from public, anon, authenticated;
+revoke all on public.v_stat_iscrizioni_giorno from public, anon, authenticated;
+revoke all on public.v_stat_profili_giorno    from public, anon, authenticated;
+revoke all on public.v_stat_newsletter_giorno from public, anon, authenticated;
+revoke all on public.v_stat_totali            from public, anon, authenticated;
 grant select on public.v_stat_visite_giorno     to service_role;
 grant select on public.v_stat_iscrizioni_giorno to service_role;
 grant select on public.v_stat_profili_giorno    to service_role;
