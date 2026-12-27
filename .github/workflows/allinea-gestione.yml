@@ -1,0 +1,33 @@
+name: Allinea gestione
+
+on:
+  push:
+    paths:
+      - '.github/tmp-gestione/GO'
+
+permissions:
+  contents: write
+
+jobs:
+  applica:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Applica modifiche
+        run: python3 .github/tmp-gestione/patch.py
+      - name: Commit e push
+        run: |
+          git config user.name "Freebuff"
+          git config user.email "noreply@freebuff.com"
+          git add -A
+          git commit -m "Ambiente di gestione /gestione: pagina, migration-016 e documentazione" -m "🤖 Generated with Freebuff
+          Co-Authored-By: Freebuff <noreply@freebuff.com>"
+          git push
+      - name: Rimuove i file temporanei
+        run: |
+          git rm -r .github/tmp-gestione .github/workflows/allinea-gestione.yml
+          git commit -m "Rimuove workflow temporaneo" -m "🤖 Generated with Freebuff
+          Co-Authored-By: Freebuff <noreply@freebuff.com>"
+          git push
