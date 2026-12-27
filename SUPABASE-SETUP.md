@@ -4,12 +4,18 @@ Guida passo-passo per attivare il database **Supabase** (account reali: autentic
 
 ---
 
-## 0) RIPRISTINO RAPIDO — il progetto Supabase non esiste piu
+## 0) STATO ATTUALE — progetto nuovo collegato
 
-Il progetto `lmbkskjezffizvivnqyc` e stato cancellato: il suo indirizzo non esiste piu in DNS. Per questo login, registrazione, newsletter, contatore visite e `/api/salute` non funzionano. Solo il proprietario dell'account Supabase puo creare il nuovo progetto.
+Il vecchio progetto `lmbkskjezffizvivnqyc` e stato cancellato. Il sito ora usa il progetto **`zgreknijkisqfrfattgn`** (regione `eu-central-1`), gia configurato:
 
-1. **Crea un nuovo progetto** su <https://supabase.com/dashboard> -> **New project**. Nome `easy-italia-hub`, Region **Frankfurt (eu-central-1)**, piano **Free**. Salva la password del database.
-2. **Installa tutto il database**: **SQL Editor** -> **New query** -> incolla tutto [`supabase/INSTALLA.sql`](supabase/INSTALLA.sql) -> **Run**. Un solo file: schema + migrazioni 001-014 + viste statistiche + bucket `documents`. Attendi `Success`.
+- `supabase/INSTALLA.sql` (001-015) eseguito: tabelle, RLS, viste statistiche e bucket `documents`.
+- Variabili Vercel aggiornate: `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` (piu `CRON_SECRET`, `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`).
+- Auth: Site URL `https://easyitaliahub.it`, Redirect URLs `https://easyitaliahub.it/**`.
+
+Se un giorno serve un progetto nuovo, segui i passi qui sotto.
+
+1. **Crea un nuovo progetto** su <https://supabase.com/dashboard> -> **New project**. Regione **Frankfurt (eu-central-1)**, piano **Free**. Salva la password del database.
+2. **Installa tutto il database**: **SQL Editor** -> **New query** -> incolla tutto [`supabase/INSTALLA.sql`](supabase/INSTALLA.sql) -> **Run**. Un solo file: schema + migrazioni 001-015 + viste statistiche + bucket `documents`. Attendi `Success`.
 3. **Copia le chiavi** da **Settings -> API Keys** (o **Settings -> API**): **Project URL**, chiave **pubblica** (`anon` / `publishable`) e chiave **segreta** (`service_role` / `secret`, in **Secret keys**).
 4. **Aggiorna Vercel**: Project -> **Settings -> Environment Variables**, tutti gli ambienti:
 
@@ -23,11 +29,11 @@ Il progetto `lmbkskjezffizvivnqyc` e stato cancellato: il suo indirizzo non esis
 
 5. **Controlla**: <https://easyitaliahub.it/api/salute> deve rispondere `"ok":true` con `"supabase":"ok"`; <https://easyitaliahub.it/api/config> deve mostrare il nuovo `"url"`.
 
-Nel nuovo progetto, in **Authentication -> URL Configuration**: Site URL `https://easyitaliahub.it`, Redirect URLs `https://easyitaliahub.it/**`.
+Nel nuovo progetto, in **Authentication -> URL Configuration**: Site URL `https://easyitaliahub.it`, Redirect URLs `https://easyitaliahub.it/**`. Per le email di registrazione configura anche l'SMTP di Resend (host `smtp.resend.com`, porta 465, utente `resend`) e, se vuoi, Cloudflare Turnstile.
 
 > Non incollare le chiavi in chat o nel repository: inseriscile solo su Vercel.
 > La chiave segreta vale solo lato server (funzioni `api/`), mai nel browser.
-> Se usi le notifiche push, reinserisci le righe `vapid_public` e `vapid_private` nella tabella `app_secrets` del nuovo progetto.
+> Le chiavi VAPID per le notifiche push stanno nelle variabili Vercel `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` (usate da `api/`).
 
 ---
 
@@ -35,7 +41,7 @@ Nel nuovo progetto, in **Authentication -> URL Configuration**: Site URL `https:
 
 File coinvolti:
 - `supabase/schema.sql` — lo schema completo del database (tabelle, trigger, sicurezza RLS).
-- `supabase/INSTALLA.sql` — tutto in un file: schema + migrazioni 001-014 (per un progetto nuovo).
+- `supabase/INSTALLA.sql` — tutto in un file: schema + migrazioni 001-015 (per un progetto nuovo).
 - `SUPABASE-SETUP.md` — questa guida.
 
 ---
@@ -160,7 +166,7 @@ Quando aggiungerai le due variabili e farai il **Redeploy** (passi 4-5), l'app p
 ## Riepilogo rapido (checklist)
 
 - [ ] **1.** Progetto Supabase creato (Free) + password DB salvata
-- [ ] **2.** `supabase/INSTALLA.sql` eseguito nel SQL Editor -> *Success* (oppure `schema.sql` + migrazioni 001-014 in ordine)
+- [ ] **2.** `supabase/INSTALLA.sql` eseguito nel SQL Editor -> *Success* (oppure `schema.sql` + migrazioni 001-015 in ordine)
 - [ ] **3.** Bucket **privato** `documents` creato (policy RLS de-commentate quando servira)
 - [ ] **4.** Copiati **Project URL** + **anon public key** (Settings -> API)
 - [ ] **5.** Su Vercel: aggiunte `SUPABASE_URL`, `SUPABASE_ANON_KEY` e `SUPABASE_SERVICE_ROLE_KEY` (tutti gli ambienti) + **Redeploy**

@@ -58,7 +58,7 @@ conto l'effetto sul posizionamento delle ricerche italiane.
 
 ### Funziona (verificato live)
 - **Chat AI** — Gemini + RAG (`api/chat.js`, `api/_knowledge.js`), fallback modelli, rate-limit, hardening.
-- **Supabase** — progetto `lmbkskjezffizvivnqyc` ACTIVE_HEALTHY (Postgres 17, eu-west-1): 12 tabelle tutte con RLS, bucket `documents` privato, advisor security a zero. **Tabelle a 0 righe: nessun utente reale ancora.**
+- **Supabase** — progetto `zgreknijkisqfrfattgn` ACTIVE_HEALTHY (Postgres 17, eu-central-1) dal 27/12/2026: 22 tabelle tutte con RLS, bucket `documents` privato, migrazioni 001-015 (allineamento bacheca lavoro, forum e risposte). Chiavi nelle variabili Vercel. **Tabelle a 0 righe: nessun utente reale ancora.**
 - **Email** — Resend LIVE (`api/email.js`, `api/newsletter.js` → wasapeiris@gmail.com).
 - **Sito** — 59 pagine, i18n IT/EN/SI/TA tradotto per intero (audit a zero), PWA, dark mode, command palette, SEO/OG dinamici (`/api/og`), security headers, cron `/api/flight-digest` (lun 07:00).
 - **GA4** — attivo con ID reale `G-13TEJWCKZZ` in `eih.js` (decisione: si tiene).
@@ -67,6 +67,7 @@ conto l'effetto sul posizionamento delle ricerche italiane.
 ### Aperto / bloccato
 - **Voli Amadeus** — tralasciato per decisione utente (2/7). `api/flights.js` resta in demo; riattivabile con `AMADEUS_CLIENT_ID`/`AMADEUS_CLIENT_SECRET`.
 - **Stripe** — `abbonamenti.html` è vetrina; flusso reale richiede `STRIPE_SECRET_KEY` + `STRIPE_WEBHOOK_SECRET`.
+- **Supabase, da completare (dati dell'utente):** `TURNSTILE_SECRET_KEY` (captcha Auth), SMTP Resend in Supabase (email di registrazione), Google OAuth (client id/secret), secret GitHub Actions `CRON_SECRET` per la newsletter del lunedì, credenziali n8n aggiornate al nuovo progetto.
 
 ## Note ambiente
 - Preview locale: `npx serve . -l 3000` dalla root.

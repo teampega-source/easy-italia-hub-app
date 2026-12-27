@@ -27,9 +27,10 @@ reale servono n8n, le credenziali qui sotto e un evento di prova.
 
 ## Prima di attivare
 
-1. Applica `supabase/migration-012-hardening.sql` nel SQL Editor del progetto
-   `lmbkskjezffizvivnqyc`. Crea `content_calendar`, `news_items`, le colonne
-   newsletter e i vincoli UNIQUE per gli upsert.
+1. Sul nuovo progetto `zgreknijkisqfrfattgn` le tabelle `content_calendar` e
+   `news_items` esistono gia (create da `supabase/INSTALLA.sql`, 001-015).
+   Se importi i workflow su un altro progetto, applica prima `INSTALLA.sql`
+   (oppure `migration-012-hardening.sql`).
 2. Importa solo i workflow che ti servono, uno alla volta.
 3. Configura le credenziali e fai un test manuale con "Execute workflow".
 4. Attiva il workflow solo dopo un'esecuzione riuscita.
@@ -40,7 +41,7 @@ reale servono n8n, le credenziali qui sotto e un evento di prova.
 ## Credenziali da configurare in n8n
 
 ```text
-supabase-creds        → Supabase URL + Service Role Key (solo server)
+supabase-creds        → Supabase URL (nuovo progetto zgreknijkisqfrfattgn) + Service Role Key (solo server)
 resend-smtp           → smtp.resend.com:465, user: resend, pass: RESEND_API_KEY
 slack-creds           → Slack Bot Token (xoxb-...)
 eih-webhook-auth      → Header Auth: nome header e valore condiviso con Vercel

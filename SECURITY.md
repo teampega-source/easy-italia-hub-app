@@ -45,8 +45,8 @@ vera è la RLS.
 - `migration-012-hardening.sql` crea `content_calendar` e `news_items` con RLS
   attiva e nessuna policy (solo service role), aggiunge le colonne newsletter e
   revoca i grant diretti.
-- **Da fare:** eseguire `migration-012-hardening.sql` nel SQL Editor del progetto
-  `lmbkskjezffizvivnqyc`. Verifica:
+- **Fatto** nel nuovo progetto `zgreknijkisqfrfattgn` (27/12/2026):
+  `INSTALLA.sql` 001-015 applicato, `migration-012-hardening.sql` compresa. Verifica:
   ```sql
   select tablename, rowsecurity from pg_tables
   where schemaname = 'public' order by tablename;
