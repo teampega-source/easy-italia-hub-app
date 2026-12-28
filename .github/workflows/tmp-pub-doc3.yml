@@ -1,0 +1,23 @@
+name: tmp-pub-doc3
+on:
+  push:
+    paths:
+      - '.github/tmp-pub/GO'
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Applica modifica e pulisci
+        run: |
+          set -e
+          git config user.name "Freebuff"
+          git config user.email "noreply@freebuff.com"
+          base64 -d .github/tmp-pub/patch.b64 | gunzip | git apply --whitespace=nowarn
+          rm -rf .github/tmp-pub .github/workflows/tmp-pub-doc3.yml
+          git add -A
+          git commit -m "Documentazione: Turnstile attivo in Supabase" -m "SECURITY.md e SUPABASE-SETUP.md: verifica Turnstile attiva dal 28/12/2026, esito delle prove e nota sull'SMTP Resend da configurare per le email di registrazione, link e recupero." -m "🤖 Generated with Freebuff
+          Co-Authored-By: Freebuff <noreply@freebuff.com>"
+          git push
