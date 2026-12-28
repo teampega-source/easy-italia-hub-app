@@ -1,0 +1,23 @@
+name: tmp-pub-doc4
+on:
+  push:
+    paths:
+      - '.github/tmp-pub/GO'
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Applica modifica e pulisci
+        run: |
+          set -e
+          git config user.name "Freebuff"
+          git config user.email "noreply@freebuff.com"
+          base64 -d .github/tmp-pub/patch.b64 | gunzip | git apply --whitespace=nowarn
+          rm -rf .github/tmp-pub .github/workflows/tmp-pub-doc4.yml
+          git add -A
+          git commit -m "Documentazione: SMTP Resend attivo in Supabase" -m "SECURITY.md, SUPABASE-SETUP.md e RESUME.md: SMTP Resend attivo, prove di registrazione, link via email, recupero password e accesso riuscite, chiave nei secret del progetto." -m "🤖 Generated with Freebuff
+          Co-Authored-By: Freebuff <noreply@freebuff.com>"
+          git push
