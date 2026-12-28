@@ -1,0 +1,39 @@
+name: Pubblica accesso
+
+on:
+  push:
+    paths:
+      - '.github/tmp-pub/GO'
+
+permissions:
+  contents: write
+
+jobs:
+  applica:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Applica modifiche
+        run: |
+          set -e
+          cat .github/tmp-pub/part01.b64 .github/tmp-pub/part02.b64 .github/tmp-pub/part03.b64 > /tmp/edits.gz
+          gzip -t /tmp/edits.gz
+          gzip -dc /tmp/edits.gz > /tmp/edits.diff
+          git apply --whitespace=nowarn /tmp/edits.diff
+          ls -la reimposta-password.html
+      - name: Commit e push
+        run: |
+          git config user.name "Freebuff"
+          git config user.email "noreply@freebuff.com"
+          git add -A
+          git commit -m "Accesso: Google, link via email, password dimenticata e salvataggio password" -m "🤖 Generated with Freebuff
+          Co-Authored-By: Freebuff <noreply@freebuff.com>"
+          git push
+      - name: Rimuove i file temporanei
+        run: |
+          git rm -r .github/tmp-pub .github/workflows/pubblica-accesso.yml
+          git commit -m "Rimuove workflow temporaneo accesso" -m "🤖 Generated with Freebuff
+          Co-Authored-By: Freebuff <noreply@freebuff.com>"
+          git push
