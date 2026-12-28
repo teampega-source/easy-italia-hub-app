@@ -69,6 +69,9 @@
   var supabase = null;     // the Supabase client in REAL mode, else null
   var configured = false;  // true once we know a real backend is wired up
   var demo = true;         // default to demo; flipped off only on success
+  var backendUrl = "";     // URL progetto Supabase (solo REAL mode)
+  var backendKey = "";     // anon key pubblica (solo REAL mode)
+  var _authSettings = null; // cache impostazioni pubbliche /auth/v1/settings
 
   // ── Turnstile (verifica bot/human alla registrazione) ─────────────────────
   var _tsWidget = null, _tsLoading = null;
@@ -153,6 +156,8 @@
             });
             configured = true;
             demo = false;
+            backendUrl = cfg.url;
+            backendKey = cfg.anonKey;
 
             // Keep eih-registered in sync so gated pages work in REAL mode.
             supabase.auth.onAuthStateChange(function (event, session) {
@@ -210,6 +215,21 @@
   // After init settles, mark the global flags so isConfigured()/isDemo() are
   // correct whether or not the caller awaited `ready`.
   ready.then(function (ok) { configured = !!ok; demo = !ok; });
+
+  // Il provider OAuth è attivo? Chiede l'endpoint pubblico delle impostazioni
+  // (external.google = true/false). Se non è leggibile, lascia provare.
+  function oauthProviderEnabled(name) {
+    if (!backendUrl || !backendKey) return Promise.resolve(true);
+    if (!_authSettings) {
+      _authSettings = fetch(backendUrl + "/auth/v1/settings", { headers: { apikey: backendKey } })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .catch(function () { return null; });
+    }
+    return _authSettings.then(function (s) {
+      if (!s || !s.external) return true;
+      return s.external[name] !== false;
+    });
+  }
 
   // ════════════════════════════════════════════════════════════════════════
   // window.EIH_AUTH — authentication, identical surface in both modes.
@@ -304,11 +324,14 @@
     signInWithGoogle: function (redirectTo) {
       return ready.then(function () {
         if (configured && supabase) {
-          return supabase.auth.signInWithOAuth({
-            provider: "google",
-            options: { redirectTo: redirectTo || (window.location.origin + "/dashboard") }
-          }).then(function (res) {
-            return { error: (res && res.error) || null };
+          return oauthProviderEnabled("google").then(function (on) {
+            if (!on) return { error: { message: "provider is not enabled" } };
+            return supabase.auth.signInWithOAuth({
+              provider: "google",
+              options: { redirectTo: redirectTo || (window.location.origin + "/dashboard") }
+            }).then(function (res) {
+              return { error: (res && res.error) || null };
+            });
           });
         }
         return { demo: true, error: null };

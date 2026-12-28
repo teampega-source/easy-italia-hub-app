@@ -12,6 +12,8 @@ Il vecchio progetto `lmbkskjezffizvivnqyc` e stato cancellato. Il sito ora usa i
 - Variabili Vercel aggiornate: `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` (piu `CRON_SECRET`, `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`).
 - Auth: Site URL `https://easyitaliahub.it`, Redirect URLs `https://easyitaliahub.it/**`.
 - Ambiente di gestione: `https://easyitaliahub.it/gestione` (solo titolare e collaboratori in `admin_emails`).
+- Recupero password: pagina `https://easyitaliahub.it/reimposta-password` (link “Password dimenticata” in tutti i moduli di accesso).
+- Accesso con Google: Supabase → Authentication → Providers → Google, con Client ID e Client Secret di Google Cloud; redirect URI `https://zgreknijkisqfrfattgn.supabase.co/auth/v1/callback`.
 
 Se un giorno serve un progetto nuovo, segui i passi qui sotto.
 
