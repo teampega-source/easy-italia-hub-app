@@ -10,7 +10,7 @@ Il vecchio progetto `lmbkskjezffizvivnqyc` e stato cancellato. Il sito ora usa i
 
 - `supabase/INSTALLA.sql` (001-016) eseguito: tabelle, RLS, viste statistiche e bucket `documents`.
 - Variabili Vercel aggiornate: `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` (piu `CRON_SECRET`, `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`).
-- Auth: Site URL `https://easyitaliahub.it`, Redirect URLs `https://easyitaliahub.it/**`.
+- Auth: Site URL `https://easyitaliahub.it`, Redirect URLs solo le pagine reali del sito, senza `**` (vedi punto 9).
 - Ambiente di gestione: `https://easyitaliahub.it/gestione` (solo titolare e collaboratori in `admin_emails`).
 - Recupero password: pagina `https://easyitaliahub.it/reimposta-password` (link “Password dimenticata” in tutti i moduli di accesso).
 - Accesso con Google: Supabase → Authentication → Providers → Google, con Client ID e Client Secret di Google Cloud; redirect URI `https://zgreknijkisqfrfattgn.supabase.co/auth/v1/callback`.
@@ -32,7 +32,7 @@ Se un giorno serve un progetto nuovo, segui i passi qui sotto.
 
 5. **Controlla**: <https://easyitaliahub.it/api/salute> deve rispondere `"ok":true` con `"supabase":"ok"`; <https://easyitaliahub.it/api/config> deve mostrare il nuovo `"url"`.
 
-Nel nuovo progetto, in **Authentication -> URL Configuration**: Site URL `https://easyitaliahub.it`, Redirect URLs `https://easyitaliahub.it/**`. Per le email di registrazione configura anche l'SMTP di Resend (host `smtp.resend.com`, porta 465, utente `resend`) e, se vuoi, Cloudflare Turnstile.
+Nel nuovo progetto, in **Authentication -> URL Configuration**: Site URL `https://easyitaliahub.it`, Redirect URLs solo quelle elencate al punto 9 (senza `**` e senza `www`). Per le email di registrazione configura anche l'SMTP di Resend (host `smtp.resend.com`, porta 465, utente `resend`) e, se vuoi, Cloudflare Turnstile.
 
 > Non incollare le chiavi in chat o nel repository: inseriscile solo su Vercel.
 > La chiave segreta vale solo lato server (funzioni `api/`), mai nel browser.
@@ -166,6 +166,43 @@ Quando aggiungerai le due variabili e farai il **Redeploy** (passi 4-5), l'app p
 
 ---
 
+## 9) Indirizzi di ritorno (Redirect URLs) e parametro `next` — REGOLA
+
+**Non allargare questa lista per comodità.** Accesso, link via email e recupero password funzionano con questi indirizzi esatti.
+
+In **Authentication -> URL Configuration**:
+
+- **Site URL:** `https://easyitaliahub.it`
+- **Redirect URLs** (una per riga):
+  - `https://easyitaliahub.it`
+  - `https://easyitaliahub.it/`
+  - `https://easyitaliahub.it/dashboard`
+  - `https://easyitaliahub.it/percorso`
+  - `https://easyitaliahub.it/lavoro`
+  - `https://easyitaliahub.it/mercatino`
+  - `https://easyitaliahub.it/corsi`
+  - `https://easyitaliahub.it/reimposta-password`
+
+Perché:
+- `https://www.easyitaliahub.it` reindirizza sempre a `https://easyitaliahub.it`, quindi non serve in lista.
+- Niente `https://easyitaliahub.it/**`: apre tutto il sito.
+- Niente altri domini, sottodomini o `http://`.
+
+**Regola sul parametro `next`** (pagina che riceve l'accesso):
+- `registrati.html` (Google e link via email) accetta solo: `/dashboard`, `/percorso`, `/lavoro`, `/mercatino`, `/corsi`, `/#newsletter`. Ogni altro valore diventa `/dashboard`. Il pulsante Google delle altre pagine manda sempre a `/dashboard`.
+- `reimposta-password.html` (recupero password) accetta solo `next=/gestione` (e `/dashboard`). Ogni altro valore viene ignorato.
+
+**Attenzione:** Supabase accetta comunque qualsiasi indirizzo dello stesso dominio del Site URL (`https://easyitaliahub.it/...`). Il limite sulle pagine si applica anche nel codice:
+- `registrati.html`: elenco `DEST_OK`.
+- `reimposta-password.html`: controllo su `next`.
+
+**Se serve una nuova pagina di ritorno:**
+1. Aggiungi la pagina a `DEST_OK` in `registrati.html` (o al controllo in `reimposta-password.html`).
+2. Aggiungi il suo indirizzo esatto nella lista Redirect URLs di Supabase.
+3. Non usare `*` o `**`, non aggiungere `www`.
+
+---
+
 ## Riepilogo rapido (checklist)
 
 - [ ] **1.** Progetto Supabase creato (Free) + password DB salvata
@@ -176,6 +213,7 @@ Quando aggiungerai le due variabili e farai il **Redeploy** (passi 4-5), l'app p
 - [ ] **6.** Confermato: `anon` pubblica OK (protetta da RLS), `service_role` **mai** nel frontend
 - [ ] **7.** (Dopo) Resend `RESEND_API_KEY`, Stripe `STRIPE_SECRET_KEY` + webhook — solo placeholder
 - [ ] **8.** Verificato che senza env l'app resta in **modalita demo** (dati locali)
+- [ ] **9.** Redirect URLs solo le pagine elencate al punto 9 (niente `**`, niente `www`)
 
 **Variabili d'ambiente da impostare ORA:** `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`.
 **Da impostare DOPO (placeholder):** `RESEND_API_KEY`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`.
