@@ -1,0 +1,23 @@
+name: tmp-pub-doc
+on:
+  push:
+    paths:
+      - '.github/tmp-pub/GO'
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Applica modifica e pulisci
+        run: |
+          set -e
+          git config user.name "Freebuff"
+          git config user.email "noreply@freebuff.com"
+          base64 -d .github/tmp-pub/patch.b64 | git apply --whitespace=nowarn
+          rm -rf .github/tmp-pub .github/workflows/tmp-pub-doc.yml
+          git add -A
+          git commit -m "Documentazione: regola su indirizzi di ritorno e parametro next" -m "SUPABASE-SETUP.md: lista esatta delle Redirect URLs, regola sul parametro next e passi per aggiungere una pagina." -m "🤖 Generated with Freebuff
+          Co-Authored-By: Freebuff <noreply@freebuff.com>"
+          git push
