@@ -1,6 +1,6 @@
 # Sicurezza — Easy Italia Hub
 
-Ultimo aggiornamento: 27 novembre 2026.
+Ultimo aggiornamento: 28 dicembre 2026.
 
 Questo documento traduce le 19 misure richieste in stato reale. **Non tutte
 possono essere chiuse da qui**: alcune vivono nella dashboard Supabase, in
@@ -20,7 +20,7 @@ esplicitamente invece di segnare una spunta falsa.
 | 7 | Cookie di sessione | 🟡 non usiamo cookie nostri; Supabase usa storage client | vedi sotto |
 | 8 | Hash password | ✅ gestito da Supabase Auth | Supabase |
 | 9 | Tentativi di accesso | 🟡 rate limit applicativo + limiti Supabase | `api/_ratelimit.js` |
-| 10 | Protezioni bot | 🟡 Turnstile predisposto, widget da montare | `api/_security.js` |
+| 10 | Protezioni bot | 🟡 Turnstile montato e attivo nel browser; verifica Supabase da attivare | `eih-auth.js`, `eih.js`, `assets/index.js`, `api/_security.js` |
 | 11 | Query parametrizzate | ✅ PostgREST/encodeURIComponent, niente SQL concatenato | `api/*` |
 | 12 | Validazione input | ✅ helper condiviso | `api/_security.js` |
 | 13 | Escaping URL/contenuti | ✅ `escapeHtml` + `safeUrl` + CSP | `api/_security.js` |
@@ -97,13 +97,35 @@ password. Non aggiungere mai un hash custom.
 `api/_ratelimit.js` limita newsletter (3/min), contatti (8/min), promemoria
 (2/min) per IP. È memoria per istanza: su più istanze non è globale.
 **Da fare:** verificare in Supabase → Authentication → Rate Limits che i limiti
-siano attivi; attivare CAPTCHA lato Supabase se si vede abuso.
+siano attivi; attivare CAPTCHA lato Supabase (provider Turnstile, segreto
+`TURNSTILE_SECRET_KEY`). Il widget nel browser è già montato (vedi punto 10).
 
 ### 10. Bot
-`verifyTurnstile` è pronto ma resta permissivo finché non imposti
-`TURNSTILE_REQUIRED=1`. **Attenzione:** attivalo solo dopo aver montato il
-widget con la site key, altrimenti newsletter e contatti vengono rifiutati.
-C'è anche un honeypot (`website`) su newsletter e contatti.
+**Fatto (28/12/2026):** il widget Cloudflare Turnstile (site key pubblica
+`0x4AAAAAADz2RbKrK1DRV2NK`, in `api/config.js`, override con
+`TURNSTILE_SITE_KEY`) è montato e obbligatorio su:
+- registrazione e accesso con password: `/registrati`, finestra della home,
+  finestre delle altre pagine;
+- link di accesso via email;
+- recupero password: `/reimposta-password` e finestra del sito;
+- area riservata `/gestione`.
+
+Il browser invia il token (`captchaToken`) a Supabase Auth a ogni richiesta. Se
+il token manca, il modulo chiede di completare la verifica. Dopo un errore il
+widget si azzera. La CSP permette già `challenges.cloudflare.com` (script,
+connect e frame).
+
+**Da attivare in Supabase:** Authentication → Attack Protection → CAPTCHA,
+provider **Turnstile**, usando la Secret key salvata nei secret del progetto
+(`TURNSTILE_SECRET_KEY`). Finché è spento, il widget funziona nel browser ma
+Supabase non controlla il token. La Secret key non va mai nel repository né in
+chat.
+
+`verifyTurnstile` (`api/_security.js`) copre newsletter e contatti e resta
+permissivo finché non imposti `TURNSTILE_REQUIRED=1`. **Attenzione:** attivalo
+solo dopo aver montato il widget anche su quei moduli, altrimenti newsletter e
+contatti vengono rifiutati. C'è anche un honeypot (`website`) su newsletter e
+contatti.
 
 ### 11. Query parametrizzate
 Non c'è SQL concatenato: si usa PostgREST con `encodeURIComponent` e query
@@ -166,7 +188,9 @@ README n8n.
   inattivi.
 - **n8n**: non installato e senza credenziali; è stato fatto solo il test
   statico.
-- **Turnstile**: secret/widget non configurati; il codice è pronto.
+- **Turnstile**: widget montato e token inviati su accesso, registrazione, link
+  via email, recupero password e Gestione; manca solo l'attivazione della
+  verifica in Supabase con `TURNSTILE_SECRET_KEY` (secret di progetto salvata).
 - **Crittografia field-level**: richiede gestione chiavi; non implementata.
 
 ## Segnalare un problema

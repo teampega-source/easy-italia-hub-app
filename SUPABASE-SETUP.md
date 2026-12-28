@@ -14,6 +14,7 @@ Il vecchio progetto `lmbkskjezffizvivnqyc` e stato cancellato. Il sito ora usa i
 - Ambiente di gestione: `https://easyitaliahub.it/gestione` (solo titolare e collaboratori in `admin_emails`).
 - Recupero password: pagina `https://easyitaliahub.it/reimposta-password` (link “Password dimenticata” in tutti i moduli di accesso).
 - Accesso con Google: Supabase → Authentication → Providers → Google, con Client ID e Client Secret di Google Cloud; redirect URI `https://zgreknijkisqfrfattgn.supabase.co/auth/v1/callback`.
+- Verifica anti-bot (Cloudflare Turnstile): widget montato su registrazione, accesso, link via email, recupero password e `/gestione`; il browser invia il token a Supabase Auth. Da attivare in Supabase: **Authentication → Attack Protection → CAPTCHA**, provider **Turnstile**, Secret key = `TURNSTILE_SECRET_KEY` (secret del progetto, mai nel repository). Vedi punto 10.
 
 Se un giorno serve un progetto nuovo, segui i passi qui sotto.
 
@@ -32,7 +33,7 @@ Se un giorno serve un progetto nuovo, segui i passi qui sotto.
 
 5. **Controlla**: <https://easyitaliahub.it/api/salute> deve rispondere `"ok":true` con `"supabase":"ok"`; <https://easyitaliahub.it/api/config> deve mostrare il nuovo `"url"`.
 
-Nel nuovo progetto, in **Authentication -> URL Configuration**: Site URL `https://easyitaliahub.it`, Redirect URLs solo quelle elencate al punto 9 (senza `**` e senza `www`). Per le email di registrazione configura anche l'SMTP di Resend (host `smtp.resend.com`, porta 465, utente `resend`) e, se vuoi, Cloudflare Turnstile.
+Nel nuovo progetto, in **Authentication -> URL Configuration**: Site URL `https://easyitaliahub.it`, Redirect URLs solo quelle elencate al punto 9 (senza `**` e senza `www`). Per le email di registrazione configura anche l'SMTP di Resend (host `smtp.resend.com`, porta 465, utente `resend`) e la verifica Cloudflare Turnstile (vedi punto 10).
 
 > Non incollare le chiavi in chat o nel repository: inseriscile solo su Vercel.
 > La chiave segreta vale solo lato server (funzioni `api/`), mai nel browser.
@@ -203,6 +204,32 @@ Perché:
 
 ---
 
+## 10) Verifica anti-bot (Cloudflare Turnstile)
+
+Stato al 28/12/2026:
+
+- **Widget:** site key pubblica `0x4AAAAAADz2RbKrK1DRV2NK` (già in `api/config.js`; override possibile con `TURNSTILE_SITE_KEY`). La Secret key si salva solo nei secret del progetto col nome `TURNSTILE_SECRET_KEY` (fatto). Mai nel repository o in chat.
+- **Dove è montato e obbligatorio:**
+  - registrazione e accesso con password: `/registrati`, finestra della home, finestre delle altre pagine;
+  - link di accesso via email (stessa pagina e finestre);
+  - recupero password: `/reimposta-password` e finestra del sito;
+  - area riservata `/gestione`.
+- **Token:** il browser invia il token (`captchaToken`) a Supabase Auth a ogni richiesta. Se manca, il modulo chiede di completare la verifica. Dopo un errore il widget si azzera.
+- La CSP permette già `challenges.cloudflare.com` (script, connect e frame).
+
+**Da attivare in Supabase (una volta sola):**
+1. Salva la Secret key di Cloudflare nei secret del progetto Freebuff col nome `TURNSTILE_SECRET_KEY` (fatto).
+2. In Supabase apri **Authentication → Attack Protection → CAPTCHA**.
+3. Attiva la protezione, scegli provider **Turnstile** e incolla la Secret key. Salva.
+4. Controlla la configurazione: `security_captcha_enabled: true` e `security_captcha_provider: "turnstile"`.
+5. Prova dal browser: registrazione, link via email, accesso e recupero password.
+
+Finché la verifica in Supabase è spenta, il widget funziona nel browser ma Supabase non controlla il token. Se un giorno ruoti la Secret key in Cloudflare, aggiorna il valore anche in Supabase.
+
+Nota: `api/_security.js` (`verifyTurnstile`) copre newsletter e contatti solo quando imposti `TURNSTILE_REQUIRED=1`. Non attivarlo finché quei moduli non montano il widget.
+
+---
+
 ## Riepilogo rapido (checklist)
 
 - [ ] **1.** Progetto Supabase creato (Free) + password DB salvata
@@ -214,6 +241,7 @@ Perché:
 - [ ] **7.** (Dopo) Resend `RESEND_API_KEY`, Stripe `STRIPE_SECRET_KEY` + webhook — solo placeholder
 - [ ] **8.** Verificato che senza env l'app resta in **modalita demo** (dati locali)
 - [ ] **9.** Redirect URLs solo le pagine elencate al punto 9 (niente `**`, niente `www`)
+- [ ] **10.** Turnstile attivo in Supabase con provider `turnstile` e `TURNSTILE_SECRET_KEY` (widget già montato nel sito)
 
 **Variabili d'ambiente da impostare ORA:** `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`.
 **Da impostare DOPO (placeholder):** `RESEND_API_KEY`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`.
