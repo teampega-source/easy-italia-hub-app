@@ -33,7 +33,7 @@ Se un giorno serve un progetto nuovo, segui i passi qui sotto.
 
 5. **Controlla**: <https://easyitaliahub.it/api/salute> deve rispondere `"ok":true` con `"supabase":"ok"`; <https://easyitaliahub.it/api/config> deve mostrare il nuovo `"url"`.
 
-Nel nuovo progetto, in **Authentication -> URL Configuration**: Site URL `https://easyitaliahub.it`, Redirect URLs solo quelle elencate al punto 9 (senza `**` e senza `www`). Per le email di registrazione configura anche l'SMTP di Resend (host `smtp.resend.com`, porta 465, utente `resend`) e la verifica Cloudflare Turnstile (vedi punto 10).
+Nel nuovo progetto, in **Authentication -> URL Configuration**: Site URL `https://easyitaliahub.it`, Redirect URLs solo quelle elencate al punto 9 (senza `**` e senza `www`). Per le email di registrazione configura anche l'SMTP di Resend (host `smtp.resend.com`, porta 587, utente `resend`) e la verifica Cloudflare Turnstile (vedi punto 10).
 
 > Non incollare le chiavi in chat o nel repository: inseriscile solo su Vercel.
 > La chiave segreta vale solo lato server (funzioni `api/`), mai nel browser.
@@ -142,7 +142,7 @@ Il sito e gia collegato a Vercel (ogni push su `main` ridistribuisce). Aggiungi 
 Da configurare in una fase successiva. Sono solo **promemoria/placeholder**: **non** servono adesso e **non** vanno aggiunti ora.
 
 - **Email transazionali — Resend** (https://resend.com)
-  - Variabile d'ambiente (futura): `RESEND_API_KEY` (secret, **solo lato server**).
+  - Variabile d'ambiente: `RESEND_API_KEY` (secret, **solo lato server**) — già attiva su Vercel e nei secret del progetto.
   - Uso previsto: promemoria scadenze documenti/permesso (tabelle `deadlines`, `notifications`).
 
 - **Pagamenti — Stripe** (https://stripe.com)
@@ -225,7 +225,7 @@ Stato al 28/12/2026:
 
 Se un giorno ruoti la Secret key in Cloudflare, aggiorna il valore anche in Supabase.
 
-**Nota email:** registrazione, link via email e recupero password usano l'invio email di Supabase. Se l'SMTP di Resend non è configurato, Supabase usa il mailer integrato e risponde `email rate limit exceeded`. Turnstile non c'entra: configura l'SMTP di Resend per completare questi flussi.
+**Email (SMTP Resend attivo dal 28/12/2026):** in Supabase, host `smtp.resend.com`, porta 587, utente `resend`, password = `RESEND_API_KEY` (secret del progetto), mittente `Easy Italia Hub <info@easyitaliahub.it>`, limite 30 email/ora. Prove fatte con Turnstile attivo: registrazione con email di conferma consegnata e link valido; link di accesso via email consegnato e accesso riuscito; recupero password con email consegnata, nuova password salvata e accesso riuscito; accesso con password riuscito. Nota: Resend rifiuta i domini finti come `example.com`; per i test usare un indirizzo reale o `delivered@resend.dev`. Se un giorno ruoti `RESEND_API_KEY`, aggiorna anche la password SMTP in Supabase.
 
 Nota: `api/_security.js` (`verifyTurnstile`) copre newsletter e contatti solo quando imposti `TURNSTILE_REQUIRED=1`. Non attivarlo finché quei moduli non montano il widget.
 
@@ -239,10 +239,10 @@ Nota: `api/_security.js` (`verifyTurnstile`) copre newsletter e contatti solo qu
 - [ ] **4.** Copiati **Project URL** + **anon public key** (Settings -> API)
 - [ ] **5.** Su Vercel: aggiunte `SUPABASE_URL`, `SUPABASE_ANON_KEY` e `SUPABASE_SERVICE_ROLE_KEY` (tutti gli ambienti) + **Redeploy**
 - [ ] **6.** Confermato: `anon` pubblica OK (protetta da RLS), `service_role` **mai** nel frontend
-- [ ] **7.** (Dopo) Resend `RESEND_API_KEY`, Stripe `STRIPE_SECRET_KEY` + webhook — solo placeholder
+- [x] **7.** Resend `RESEND_API_KEY` attiva (Vercel + secret progetto); Stripe `STRIPE_SECRET_KEY` + webhook ancora placeholder
 - [ ] **8.** Verificato che senza env l'app resta in **modalita demo** (dati locali)
 - [ ] **9.** Redirect URLs solo le pagine elencate al punto 9 (niente `**`, niente `www`)
-- [x] **10.** Turnstile attivo in Supabase con provider `turnstile` e `TURNSTILE_SECRET_KEY` (28/12/2026); resta da configurare l'SMTP Resend per le email
+- [x] **10.** Turnstile attivo in Supabase con provider `turnstile` e `TURNSTILE_SECRET_KEY` (28/12/2026); SMTP Resend attivo e flussi email verificati (28/12/2026)
 
 **Variabili d'ambiente da impostare ORA:** `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`.
-**Da impostare DOPO (placeholder):** `RESEND_API_KEY`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`.
+**Da impostare DOPO (placeholder):** `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`.

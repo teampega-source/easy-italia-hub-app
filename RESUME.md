@@ -59,7 +59,7 @@ conto l'effetto sul posizionamento delle ricerche italiane.
 ### Funziona (verificato live)
 - **Chat AI** — Gemini + RAG (`api/chat.js`, `api/_knowledge.js`), fallback modelli, rate-limit, hardening.
 - **Supabase** — progetto `zgreknijkisqfrfattgn` ACTIVE_HEALTHY (Postgres 17, eu-central-1) dal 27/12/2026: 22 tabelle tutte con RLS, bucket `documents` privato, migrazioni 001-015 (allineamento bacheca lavoro, forum e risposte). Chiavi nelle variabili Vercel. **Tabelle a 0 righe: nessun utente reale ancora.**
-- **Email** — Resend LIVE (`api/email.js`, `api/newsletter.js` → wasapeiris@gmail.com).
+- **Email** — Resend LIVE (`api/email.js`, `api/newsletter.js` → wasapeiris@gmail.com). SMTP Resend attivo anche in Supabase Auth (porta 587, mittente `info@easyitaliahub.it`, 30/ora): registrazione, link via email e recupero password verificati il 28/12/2026 con Turnstile attivo.
 - **Sito** — 59 pagine, i18n IT/EN/SI/TA tradotto per intero (audit a zero), PWA, dark mode, command palette, SEO/OG dinamici (`/api/og`), security headers, cron `/api/flight-digest` (lun 07:00).
 - **GA4** — attivo con ID reale `G-13TEJWCKZZ` in `eih.js` (decisione: si tiene).
 - **Email invio dal dominio** — Resend verificato via DNS: DKIM `resend._domainkey` + SPF/MX su `send.easyitaliahub.it` attivi; invio da `notifiche@easyitaliahub.it`. (Ricezione `info@` ecc. non configurata: nessun MX sul root, NS su IONOS — serve solo se si vuole ricevere posta sul dominio.)
@@ -68,7 +68,7 @@ conto l'effetto sul posizionamento delle ricerche italiane.
 - **Voli Amadeus** — tralasciato per decisione utente (2/7). `api/flights.js` resta in demo; riattivabile con `AMADEUS_CLIENT_ID`/`AMADEUS_CLIENT_SECRET`.
 - **Stripe** — `abbonamenti.html` è vetrina; flusso reale richiede `STRIPE_SECRET_KEY` + `STRIPE_WEBHOOK_SECRET`.
 - **Ambiente di gestione** — `/gestione` (pagina statica `gestione.html`): login Supabase, tabella `admin_emails` (titolare: wasapeiris@gmail.com). Gestisce iscritti, visite, lavori, mercatino, forum, utenti, notizie e collaboratori. Migration-016.
-- **Supabase, da completare (dati dell'utente):** `TURNSTILE_SECRET_KEY` (captcha Auth), SMTP Resend in Supabase (email di registrazione), Google OAuth (client id/secret), secret GitHub Actions `CRON_SECRET` per la newsletter del lunedì, credenziali n8n aggiornate al nuovo progetto.
+- **Supabase, da completare (dati dell'utente):** Google OAuth (attivo; da provare con un account Google reale), secret GitHub Actions `CRON_SECRET` per la newsletter del lunedì, credenziali n8n aggiornate al nuovo progetto.
 
 ## Note ambiente
 - Preview locale: `npx serve . -l 3000` dalla root.

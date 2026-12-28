@@ -121,10 +121,16 @@ progetto (`TURNSTILE_SECRET_KEY`). Prova fatta: senza token o con token finto
 Supabase risponde 400 (`captcha protection: request disallowed`); con un token
 vero la richiesta passa. La Secret key non va mai nel repository né in chat.
 
-**Nota:** l'accesso con password funziona con Turnstile attivo. Registrazione,
-link via email e recupero password arrivano a Supabase ma sono fermati dal
-limite del mailer integrato (`email rate limit exceeded`) finché non si
-configura l'SMTP di Resend in Supabase.
+**Email con SMTP Resend (attivo dal 28/12/2026):** Supabase usa
+`smtp.resend.com` porta 587, utente `resend`. La password SMTP è
+`RESEND_API_KEY`, salvata nei secret del progetto (e già presente su Vercel).
+Mittente: `Easy Italia Hub <info@easyitaliahub.it>`. Limite email: 30/ora.
+Prove fatte con Turnstile attivo: registrazione (email di conferma consegnata e
+link valido), link di accesso via email (consegnato e accesso riuscito),
+recupero password (email consegnata, nuova password salvata e accesso con la
+nuova password riuscito) e accesso con password. Nota: Resend rifiuta i domini
+finti come `example.com`; per i test usare un indirizzo reale o
+`delivered@resend.dev`.
 
 `verifyTurnstile` (`api/_security.js`) copre newsletter e contatti e resta
 permissivo finché non imposti `TURNSTILE_REQUIRED=1`. **Attenzione:** attivalo
@@ -193,9 +199,6 @@ README n8n.
   inattivi.
 - **n8n**: non installato e senza credenziali; è stato fatto solo il test
   statico.
-- **SMTP Supabase**: manca SMTP Resend in Supabase; senza di esso
-  registrazione, link via email e recupero password rispondono
-  `email rate limit exceeded`. Turnstile è attivo e non è la causa.
 - **Crittografia field-level**: richiede gestione chiavi; non implementata.
 
 ## Segnalare un problema
