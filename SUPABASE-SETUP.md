@@ -14,7 +14,7 @@ Il vecchio progetto `lmbkskjezffizvivnqyc` e stato cancellato. Il sito ora usa i
 - Ambiente di gestione: `https://easyitaliahub.it/gestione` (solo titolare e collaboratori in `admin_emails`).
 - Recupero password: pagina `https://easyitaliahub.it/reimposta-password` (link “Password dimenticata” in tutti i moduli di accesso).
 - Accesso con Google: Supabase → Authentication → Providers → Google, con Client ID e Client Secret di Google Cloud; redirect URI `https://zgreknijkisqfrfattgn.supabase.co/auth/v1/callback`.
-- Verifica anti-bot (Cloudflare Turnstile): widget montato su registrazione, accesso, link via email, recupero password e `/gestione`; il browser invia il token a Supabase Auth. Da attivare in Supabase: **Authentication → Attack Protection → CAPTCHA**, provider **Turnstile**, Secret key = `TURNSTILE_SECRET_KEY` (secret del progetto, mai nel repository). Vedi punto 10.
+- Verifica anti-bot (Cloudflare Turnstile): widget montato su registrazione, accesso, link via email, recupero password e `/gestione`; il browser invia il token a Supabase Auth. Attiva in Supabase dal 28/12/2026: **Authentication → Attack Protection → CAPTCHA**, provider **Turnstile**, Secret key = `TURNSTILE_SECRET_KEY` (secret del progetto, mai nel repository). Vedi punto 10.
 
 Se un giorno serve un progetto nuovo, segui i passi qui sotto.
 
@@ -217,14 +217,15 @@ Stato al 28/12/2026:
 - **Token:** il browser invia il token (`captchaToken`) a Supabase Auth a ogni richiesta. Se manca, il modulo chiede di completare la verifica. Dopo un errore il widget si azzera.
 - La CSP permette già `challenges.cloudflare.com` (script, connect e frame).
 
-**Da attivare in Supabase (una volta sola):**
-1. Salva la Secret key di Cloudflare nei secret del progetto Freebuff col nome `TURNSTILE_SECRET_KEY` (fatto).
-2. In Supabase apri **Authentication → Attack Protection → CAPTCHA**.
-3. Attiva la protezione, scegli provider **Turnstile** e incolla la Secret key. Salva.
-4. Controlla la configurazione: `security_captcha_enabled: true` e `security_captcha_provider: "turnstile"`.
-5. Prova dal browser: registrazione, link via email, accesso e recupero password.
+**Attivazione in Supabase (fatta il 28/12/2026):**
+1. Secret key di Cloudflare salvata nei secret del progetto Freebuff col nome `TURNSTILE_SECRET_KEY` (fatto).
+2. In Supabase: **Authentication → Attack Protection → CAPTCHA**.
+3. Protezione attiva, provider **Turnstile**, Secret key salvata. Configurazione verificata: `security_captcha_enabled: true` e `security_captcha_provider: "turnstile"`.
+4. Prova fatta: senza token o con token finto Supabase risponde 400 (`captcha protection: request disallowed`); con un token vero la richiesta passa. L'accesso con password funziona con Turnstile attivo.
 
-Finché la verifica in Supabase è spenta, il widget funziona nel browser ma Supabase non controlla il token. Se un giorno ruoti la Secret key in Cloudflare, aggiorna il valore anche in Supabase.
+Se un giorno ruoti la Secret key in Cloudflare, aggiorna il valore anche in Supabase.
+
+**Nota email:** registrazione, link via email e recupero password usano l'invio email di Supabase. Se l'SMTP di Resend non è configurato, Supabase usa il mailer integrato e risponde `email rate limit exceeded`. Turnstile non c'entra: configura l'SMTP di Resend per completare questi flussi.
 
 Nota: `api/_security.js` (`verifyTurnstile`) copre newsletter e contatti solo quando imposti `TURNSTILE_REQUIRED=1`. Non attivarlo finché quei moduli non montano il widget.
 
@@ -241,7 +242,7 @@ Nota: `api/_security.js` (`verifyTurnstile`) copre newsletter e contatti solo qu
 - [ ] **7.** (Dopo) Resend `RESEND_API_KEY`, Stripe `STRIPE_SECRET_KEY` + webhook — solo placeholder
 - [ ] **8.** Verificato che senza env l'app resta in **modalita demo** (dati locali)
 - [ ] **9.** Redirect URLs solo le pagine elencate al punto 9 (niente `**`, niente `www`)
-- [ ] **10.** Turnstile attivo in Supabase con provider `turnstile` e `TURNSTILE_SECRET_KEY` (widget già montato nel sito)
+- [x] **10.** Turnstile attivo in Supabase con provider `turnstile` e `TURNSTILE_SECRET_KEY` (28/12/2026); resta da configurare l'SMTP Resend per le email
 
 **Variabili d'ambiente da impostare ORA:** `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`.
 **Da impostare DOPO (placeholder):** `RESEND_API_KEY`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`.

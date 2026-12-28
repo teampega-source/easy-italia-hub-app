@@ -20,7 +20,7 @@ esplicitamente invece di segnare una spunta falsa.
 | 7 | Cookie di sessione | 🟡 non usiamo cookie nostri; Supabase usa storage client | vedi sotto |
 | 8 | Hash password | ✅ gestito da Supabase Auth | Supabase |
 | 9 | Tentativi di accesso | 🟡 rate limit applicativo + limiti Supabase | `api/_ratelimit.js` |
-| 10 | Protezioni bot | 🟡 Turnstile montato e attivo nel browser; verifica Supabase da attivare | `eih-auth.js`, `eih.js`, `assets/index.js`, `api/_security.js` |
+| 10 | Protezioni bot | 🟡 Turnstile attivo su Supabase Auth; widget da montare su newsletter e contatti | `eih-auth.js`, `eih.js`, `assets/index.js`, `api/_security.js` |
 | 11 | Query parametrizzate | ✅ PostgREST/encodeURIComponent, niente SQL concatenato | `api/*` |
 | 12 | Validazione input | ✅ helper condiviso | `api/_security.js` |
 | 13 | Escaping URL/contenuti | ✅ `escapeHtml` + `safeUrl` + CSP | `api/_security.js` |
@@ -97,8 +97,8 @@ password. Non aggiungere mai un hash custom.
 `api/_ratelimit.js` limita newsletter (3/min), contatti (8/min), promemoria
 (2/min) per IP. È memoria per istanza: su più istanze non è globale.
 **Da fare:** verificare in Supabase → Authentication → Rate Limits che i limiti
-siano attivi; attivare CAPTCHA lato Supabase (provider Turnstile, segreto
-`TURNSTILE_SECRET_KEY`). Il widget nel browser è già montato (vedi punto 10).
+siano attivi. **Fatto (28/12/2026):** CAPTCHA lato Supabase attivo con provider
+Turnstile e segreto `TURNSTILE_SECRET_KEY` (vedi punto 10).
 
 ### 10. Bot
 **Fatto (28/12/2026):** il widget Cloudflare Turnstile (site key pubblica
@@ -115,11 +115,16 @@ il token manca, il modulo chiede di completare la verifica. Dopo un errore il
 widget si azzera. La CSP permette già `challenges.cloudflare.com` (script,
 connect e frame).
 
-**Da attivare in Supabase:** Authentication → Attack Protection → CAPTCHA,
-provider **Turnstile**, usando la Secret key salvata nei secret del progetto
-(`TURNSTILE_SECRET_KEY`). Finché è spento, il widget funziona nel browser ma
-Supabase non controlla il token. La Secret key non va mai nel repository né in
-chat.
+**Attivo in Supabase dal 28/12/2026:** Authentication → Attack Protection →
+CAPTCHA, provider **Turnstile**, con la Secret key salvata nei secret del
+progetto (`TURNSTILE_SECRET_KEY`). Prova fatta: senza token o con token finto
+Supabase risponde 400 (`captcha protection: request disallowed`); con un token
+vero la richiesta passa. La Secret key non va mai nel repository né in chat.
+
+**Nota:** l'accesso con password funziona con Turnstile attivo. Registrazione,
+link via email e recupero password arrivano a Supabase ma sono fermati dal
+limite del mailer integrato (`email rate limit exceeded`) finché non si
+configura l'SMTP di Resend in Supabase.
 
 `verifyTurnstile` (`api/_security.js`) copre newsletter e contatti e resta
 permissivo finché non imposti `TURNSTILE_REQUIRED=1`. **Attenzione:** attivalo
@@ -188,9 +193,9 @@ README n8n.
   inattivi.
 - **n8n**: non installato e senza credenziali; è stato fatto solo il test
   statico.
-- **Turnstile**: widget montato e token inviati su accesso, registrazione, link
-  via email, recupero password e Gestione; manca solo l'attivazione della
-  verifica in Supabase con `TURNSTILE_SECRET_KEY` (secret di progetto salvata).
+- **SMTP Supabase**: manca SMTP Resend in Supabase; senza di esso
+  registrazione, link via email e recupero password rispondono
+  `email rate limit exceeded`. Turnstile è attivo e non è la causa.
 - **Crittografia field-level**: richiede gestione chiavi; non implementata.
 
 ## Segnalare un problema
