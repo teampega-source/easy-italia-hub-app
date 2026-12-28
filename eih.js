@@ -546,6 +546,14 @@
     window.openAuth=function(mode){_authMode=mode||'login';applyAuthMode();openModal('auth-modal',_authMode==='signup'?'auth-name':'auth-email');};
     window.closeAuth=function(){closeModal('auth-modal');};
     window.switchAuth=function(){_authMode=_authMode==='login'?'signup':'login';applyAuthMode();var el=document.getElementById(_authMode==='signup'?'auth-name':'auth-email');if(el)el.focus();};
+    function _authCaptcha(){
+      var tsBox=document.getElementById('auth-turnstile');
+      if(!tsBox)return;
+      if(window.EIH_AUTH&&window.EIH_AUTH.captchaEnabled&&window.EIH_AUTH.captchaEnabled()){
+        tsBox.style.display='block';
+        window.EIH_AUTH.renderCaptcha(tsBox);
+      }else{tsBox.style.display='none';}
+    }
     window.applyAuthMode=function(){
       var s=_authMode==='signup';
       var get=function(id){return document.getElementById(id);};
@@ -557,11 +565,8 @@
       if(get('auth-switch-text'))get('auth-switch-text').textContent=s?'Hai già un account?':'Non hai un account?';
       if(get('auth-switch'))get('auth-switch').textContent=s?'Accedi':'Registrati';
       if(get('auth-forgot-row'))get('auth-forgot-row').style.display=s?'none':'';
-      var tsBox=get('auth-turnstile');
-      if(tsBox&&window.EIH_AUTH&&window.EIH_AUTH.captchaEnabled&&window.EIH_AUTH.captchaEnabled()){
-        tsBox.style.display=s?'block':'none';
-        if(s)window.EIH_AUTH.renderCaptcha(tsBox);
-      }else if(tsBox){tsBox.style.display='none';}
+      _authCaptcha();
+      if(window.EIH_AUTH&&window.EIH_AUTH.ready)window.EIH_AUTH.ready.then(_authCaptcha);
     };
     window.eihSubmitAuth=async function(){
       var email=(document.getElementById('auth-email')||{}).value||'';
@@ -575,22 +580,20 @@
       if(window.EIH_AUTH){
         try{
           await window.EIH_AUTH.ready;
-          var res;
-          if(_authMode==='signup'){
-            var captchaToken='';
-            if(window.EIH_AUTH.captchaEnabled&&window.EIH_AUTH.captchaEnabled()){
-              captchaToken=window.EIH_AUTH.getCaptchaToken();
-              if(!captchaToken){if(errEl)errEl.textContent='Completa la verifica anti-bot.';if(btn){btn.disabled=false;btn.textContent='Registrati gratis';}return;}
-            }
-            res=await window.EIH_AUTH.signUp(email,pass,{name:name},captchaToken);
-          }else{res=await window.EIH_AUTH.signIn(email,pass);}
+          var res,captchaToken='';
+          if(window.EIH_AUTH.captchaEnabled&&window.EIH_AUTH.captchaEnabled()){
+            captchaToken=window.EIH_AUTH.getCaptchaToken();
+            if(!captchaToken){if(errEl)errEl.textContent='Completa la verifica anti-bot.';if(btn){btn.disabled=false;btn.textContent=_authMode==='signup'?'Registrati gratis':'Accedi';}return;}
+          }
+          if(_authMode==='signup'){res=await window.EIH_AUTH.signUp(email,pass,{name:name},captchaToken);}
+          else{res=await window.EIH_AUTH.signIn(email,pass,captchaToken);}
           if(res&&res.error){authErr=res.error;}else if(res&&!res.demo&&res.user&&!res.session){needConfirm=true;}
         }catch(e){authErr=e;}
         if(authErr&&window.EIH_AUTH.resetCaptcha)window.EIH_AUTH.resetCaptcha();
       }else{try{localStorage.setItem('eih-registered','1');}catch(e){}}
       if(btn){btn.disabled=false;btn.textContent=_authMode==='signup'?'Registrati gratis':'Accedi';}
       if(authErr){
-        if(errEl){var msg=(authErr.message||'').toLowerCase();errEl.textContent=_authMode==='signup'?(msg.includes('already')||msg.includes('registered')?'Indirizzo già in uso. Prova ad accedere.':'Registrazione non riuscita. Riprova.'):'Email o password non corretti.';}
+        if(errEl){var msg=(authErr.message||'').toLowerCase();errEl.textContent=msg.includes('captcha')?'Completa la verifica anti-bot.':(_authMode==='signup'?(msg.includes('already')||msg.includes('registered')?'Indirizzo già in uso. Prova ad accedere.':'Registrazione non riuscita. Riprova.'):'Email o password non corretti.');}
         return;
       }
       if(window.EIH_AUTH&&window.EIH_AUTH.rememberPassword)window.EIH_AUTH.rememberPassword(email,pass);
@@ -628,9 +631,14 @@
       var errEl=document.getElementById('auth-error-msg');
       var email=(emailEl&&emailEl.value||'').trim();
       if(!email){if(errEl)errEl.textContent='Inserisci prima la tua email.';return;}
+      var pwToken='';
+      if(window.EIH_AUTH&&window.EIH_AUTH.captchaEnabled&&window.EIH_AUTH.captchaEnabled()){
+        pwToken=window.EIH_AUTH.getCaptchaToken();
+        if(!pwToken){if(errEl)errEl.textContent='Completa la verifica anti-bot.';return;}
+      }
       var mo=document.querySelector('#auth-modal .modal');
       if(mo)mo.innerHTML='<div style="text-align:center;padding:2rem 1.5rem"><div style="font-size:2.5rem;margin-bottom:1rem">📧</div><h2 style="font-size:1.5rem;margin-bottom:1rem">Controlla la tua email</h2><p style="color:var(--fg-secondary);font-size:.875rem">Se l\'indirizzo è registrato riceverai le istruzioni a breve.</p><button class="btn-primary" style="margin-top:1.5rem;width:100%;justify-content:center" onclick="closeAuth()">OK</button></div>';
-      if(window.EIH_AUTH)await window.EIH_AUTH.resetPassword(email).catch(function(){});
+      if(window.EIH_AUTH)await window.EIH_AUTH.resetPassword(email,undefined,pwToken).catch(function(){});
     };
     document.addEventListener('keydown',function(e){if(e.key==='Escape'&&_activeModal)closeModal(_activeModal.id);});
   }

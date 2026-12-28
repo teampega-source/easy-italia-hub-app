@@ -143,7 +143,8 @@
     <p class="sub">Area riservata al titolare e ai collaboratori.</p>
     <form id="login-form" novalidate>
       <label class="field"><span>Email</span><input type="email" id="login-email" name="email" autocomplete="username" required></label>
-      <label class="field"><span>Password</span><input type="password" id="login-pass" name="password" autocomplete="current-password" required></label>
+      <label class="field"><span>Password</span>      <input type="password" id="login-pass" name="password" autocomplete="current-password" required></label>
+      <div id="login-turnstile" style="margin:4px 0 12px"></div>
       <button class="btn block" type="submit" id="login-btn">Entra</button>
       <p class="err" id="login-err" role="alert"></p>
     </form>
@@ -196,7 +197,7 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/+esm';
 
 const $ = (s, r = document) => r.querySelector(s);
-const state = { sb: null, user: null, email: '', role: '', admins: [], tab: 'panoramica', openPost: null, search: '', cache: {} };
+const state = { sb: null, user: null, email: '', role: '', admins: [], tab: 'panoramica', openPost: null, search: '', cache: {}, tsWidget: null };
 
 const TABS = [
   ['panoramica', '📊', 'Panoramica', 'Numeri del sito e stato del database'],
@@ -245,6 +246,7 @@ async function init() {
   }
   const sb = createClient(cfg.url, cfg.anonKey);
   state.sb = sb;
+  loadTurnstile(cfg.turnstileSiteKey);
   sb.auth.onAuthStateChange((_ev, session) => { if (session && session.user && session.user.email !== state.email) enter(session); });
   const { data } = await sb.auth.getSession();
   await enter(data && data.session);
@@ -759,6 +761,28 @@ content.addEventListener('submit', async (e) => {
   }
 });
 
+// ── Verifica anti-bot (Turnstile) ────────────────────────────────
+function loadTurnstile(siteKey) {
+  if (!siteKey) return;
+  const box = $('#login-turnstile');
+  if (!box) return;
+  const draw = () => {
+    if (!window.turnstile || state.tsWidget != null) return;
+    try { state.tsWidget = window.turnstile.render(box, { sitekey: siteKey, theme: 'auto' }); } catch (e) { state.tsWidget = null; }
+  };
+  if (window.turnstile) return draw();
+  const s = document.createElement('script');
+  s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+  s.async = true; s.defer = true; s.onload = draw;
+  document.head.appendChild(s);
+}
+function turnstileToken() {
+  try { return (window.turnstile && state.tsWidget != null) ? (window.turnstile.getResponse(state.tsWidget) || '') : ''; } catch (e) { return ''; }
+}
+function turnstileReset() {
+  try { if (window.turnstile && state.tsWidget != null) window.turnstile.reset(state.tsWidget); } catch (e) {}
+}
+
 // ── Login / logout ──────────────────────────────────────────────
 function rememberLogin(email, password) {
   try {
@@ -775,15 +799,24 @@ $('#login-form').addEventListener('submit', async (e) => {
   err.textContent = '';
   if (!email || !pass) { err.textContent = 'Inserisci email e password.'; return; }
   const btn = $('#login-btn');
+  let captchaToken = '';
+  if (state.tsWidget != null && window.turnstile) {
+    captchaToken = turnstileToken();
+    if (!captchaToken) { err.textContent = 'Completa la verifica anti-bot.'; return; }
+  }
   btn.disabled = true; btn.textContent = 'Accesso…';
   try {
-    const { error } = await state.sb.auth.signInWithPassword({ email, password: pass });
+    const payload = { email, password: pass };
+    if (captchaToken) payload.options = { captchaToken };
+    const { error } = await state.sb.auth.signInWithPassword(payload);
     if (!error) rememberLogin(email, pass);
     if (error) {
+      turnstileReset();
       const m = String(error.message || '');
-      err.textContent = /invalid login credentials/i.test(m) ? 'Email o password non corretti.' : /email not confirmed/i.test(m) ? 'Devi prima confermare l’email (controlla la posta).' : 'Accesso non riuscito. Riprova.';
+      err.textContent = /captcha/i.test(m) ? 'Completa la verifica anti-bot.' : /invalid login credentials/i.test(m) ? 'Email o password non corretti.' : /email not confirmed/i.test(m) ? 'Devi prima confermare l’email (controlla la posta).' : 'Accesso non riuscito. Riprova.';
     }
   } catch (ex) {
+    turnstileReset();
     err.textContent = 'Accesso non riuscito. Controlla la connessione e riprova.';
   } finally {
     btn.disabled = false; btn.textContent = 'Entra';

@@ -650,6 +650,14 @@ function switchAuth(){
   applyAuthMode();
   (document.getElementById(authMode==='signup'?'auth-name':'auth-email')||{}).focus?.();
 }
+function mountAuthCaptcha(){
+  const tsBox=document.getElementById('auth-turnstile');
+  if(!tsBox)return;
+  if(window.EIH_AUTH&&window.EIH_AUTH.captchaEnabled&&window.EIH_AUTH.captchaEnabled()){
+    tsBox.style.display='block';
+    window.EIH_AUTH.renderCaptcha(tsBox);
+  } else { tsBox.style.display='none'; }
+}
 function applyAuthMode(){
   const signup=authMode==='signup';
   document.getElementById('auth-title').textContent=signup?'Crea il tuo account':'Bentornato';
@@ -657,11 +665,8 @@ function applyAuthMode(){
   document.getElementById('auth-submit').textContent=signup?'Registrati gratis':'Accedi';
   document.getElementById('name-field').style.display=signup?'flex':'none';
   document.getElementById('auth-pass').setAttribute('autocomplete',signup?'new-password':'current-password');
-  var tsBox=document.getElementById('auth-turnstile');
-  if(tsBox&&window.EIH_AUTH&&window.EIH_AUTH.captchaEnabled&&window.EIH_AUTH.captchaEnabled()){
-    tsBox.style.display=signup?'block':'none';
-    if(signup)window.EIH_AUTH.renderCaptcha(tsBox);
-  }else if(tsBox){tsBox.style.display='none';}
+  mountAuthCaptcha();
+  if(window.EIH_AUTH&&window.EIH_AUTH.ready)window.EIH_AUTH.ready.then(mountAuthCaptcha);
   document.getElementById('auth-switch-text').textContent=signup?'Hai già un account?':'Non hai un account?';
   document.getElementById('auth-switch').textContent=signup?'Accedi':'Registrati';
   const forgotRow=document.getElementById('auth-forgot-row');
@@ -686,16 +691,15 @@ async function eihSubmitAuth(){
   if(window.EIH_AUTH){
     try{
       await window.EIH_AUTH.ready;
-      let res;
+      let res, captchaToken='';
+      if(window.EIH_AUTH.captchaEnabled&&window.EIH_AUTH.captchaEnabled()){
+        captchaToken=window.EIH_AUTH.getCaptchaToken();
+        if(!captchaToken){if(errEl)errEl.textContent='Completa la verifica anti-bot.';if(btn){btn.disabled=false;btn.textContent=authMode==='signup'?'Registrati gratis':'Accedi';}return;}
+      }
       if(authMode==='signup'){
-        let captchaToken='';
-        if(window.EIH_AUTH.captchaEnabled&&window.EIH_AUTH.captchaEnabled()){
-          captchaToken=window.EIH_AUTH.getCaptchaToken();
-          if(!captchaToken){if(errEl)errEl.textContent='Completa la verifica anti-bot.';if(btn){btn.disabled=false;btn.textContent='Registrati gratis';}return;}
-        }
         res=await window.EIH_AUTH.signUp(email,pass,{name:name},captchaToken);
       }
-      else{res=await window.EIH_AUTH.signIn(email,pass);}
+      else{res=await window.EIH_AUTH.signIn(email,pass,captchaToken);}
       if(res&&res.error){authErr=res.error;}
       else if(res&&!res.demo&&res.user&&!res.session){needConfirm=true;}
     }catch(e){authErr=e;}
@@ -708,11 +712,14 @@ async function eihSubmitAuth(){
     if(errEl){
       if(authMode==='signup'){
         const msg=(authErr.message||'').toLowerCase();
-        errEl.textContent=msg.includes('already')||msg.includes('registered')
-          ? 'Indirizzo già in uso. Prova ad accedere.'
-          : 'Registrazione non riuscita. Riprova.';
+        errEl.textContent=msg.includes('captcha')
+          ? 'Completa la verifica anti-bot.'
+          : (msg.includes('already')||msg.includes('registered')
+            ? 'Indirizzo già in uso. Prova ad accedere.'
+            : 'Registrazione non riuscita. Riprova.');
       } else {
-        errEl.textContent='Email o password non corretti.';
+        const msg=(authErr.message||'').toLowerCase();
+        errEl.textContent=msg.includes('captcha')?'Completa la verifica anti-bot.':'Email o password non corretti.';
       }
     }
     return;
@@ -749,9 +756,14 @@ async function triggerPasswordReset(){
   const errEl=document.getElementById('auth-error-msg');
   const email=(emailEl&&emailEl.value||'').trim();
   if(!email){if(errEl)errEl.textContent='Inserisci prima la tua email.';return;}
+  let pwToken='';
+  if(window.EIH_AUTH&&window.EIH_AUTH.captchaEnabled&&window.EIH_AUTH.captchaEnabled()){
+    pwToken=window.EIH_AUTH.getCaptchaToken();
+    if(!pwToken){if(errEl)errEl.textContent='Completa la verifica anti-bot.';return;}
+  }
   const modal=document.querySelector('#auth-modal .modal');
   if(modal)modal.innerHTML='<div style="text-align:center;padding:var(--sp-4) var(--sp-3)"><div style="font-size:2.5rem;margin-bottom:var(--sp-2)">📧</div><h2 style="font-size:var(--text-xl);margin-bottom:var(--sp-2)">Controlla la tua email</h2><p style="color:var(--fg-secondary);font-size:var(--text-sm)">Se l\'indirizzo è registrato riceverai le istruzioni a breve.</p><button class="btn-primary" style="margin-top:var(--sp-3);width:100%;justify-content:center" onclick="closeAuth()">OK</button></div>';
-  if(window.EIH_AUTH)await window.EIH_AUTH.resetPassword(email).catch(()=>{});
+  if(window.EIH_AUTH)await window.EIH_AUTH.resetPassword(email,undefined,pwToken).catch(()=>{});
 }
 
 /* ── Pricing / packages modal ── */

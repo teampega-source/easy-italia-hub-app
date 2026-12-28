@@ -256,8 +256,8 @@ setTimeout(function(){document.documentElement.classList.remove("eih-tr-attesa")
     var mt = el('reg-magic-t'); if (mt) mt.textContent = T.magic;
     var ts = el('reg-turnstile');
     if(window.EIH_AUTH && EIH_AUTH.captchaEnabled && EIH_AUTH.captchaEnabled()){
-      ts.style.display = s ? '' : 'none';
-      if(s) EIH_AUTH.renderCaptcha(ts);
+      ts.style.display = '';
+      EIH_AUTH.renderCaptcha(ts);
     } else { ts.style.display = 'none'; }
   }
 
@@ -281,15 +281,15 @@ setTimeout(function(){document.documentElement.classList.remove("eih-tr-attesa")
 
     if(!window.EIH_AUTH){ try{localStorage.setItem('eih-registered','1');}catch(_){} segnalaIscrizione(); location.href=dest; return; }
     EIH_AUTH.ready.then(function(){
+      var tok='';
+      if(EIH_AUTH.captchaEnabled && EIH_AUTH.captchaEnabled()){
+        tok = EIH_AUTH.getCaptchaToken();
+        if(!tok){ err.textContent=T.bot; restore(); return; }
+      }
       if(mode==='signup'){
-        var tok='';
-        if(EIH_AUTH.captchaEnabled && EIH_AUTH.captchaEnabled()){
-          tok = EIH_AUTH.getCaptchaToken();
-          if(!tok){ err.textContent=T.bot; restore(); return; }
-        }
         return EIH_AUTH.signUp(email, pass, {name:name}, tok).then(handle);
       }
-      return EIH_AUTH.signIn(email, pass).then(handle);
+      return EIH_AUTH.signIn(email, pass, tok).then(handle);
     }).catch(function(){ err.textContent=T.imprevisto; restore(); });
 
     // Benvenuto all'utente e avviso all'admin: l'SMTP integrato di Supabase è
@@ -317,9 +317,9 @@ setTimeout(function(){document.documentElement.classList.remove("eih-tr-attesa")
       if(res && res.error){
         if(EIH_AUTH.resetCaptcha) EIH_AUTH.resetCaptcha();
         var m=(res.error.message||'').toLowerCase();
-        err.textContent = mode==='signup'
+        err.textContent = m.includes('captcha') ? T.bot : (mode==='signup'
           ? (m.includes('already')||m.includes('registered') ? T.usata : T.noReg)
-          : T.noAcc;
+          : T.noAcc);
         restore(); return;
       }
       if(window.EIH_AUTH && EIH_AUTH.rememberPassword) EIH_AUTH.rememberPassword(email, pass);
@@ -409,7 +409,7 @@ setTimeout(function(){document.documentElement.classList.remove("eih-tr-attesa")
     applyMode();
     // Già loggato: niente redirect automatico, solo un invito alla dashboard
     if(window.EIH_AUTH){
-      EIH_AUTH.ready.then(function(){ return EIH_AUTH.getUser(); })
+      EIH_AUTH.ready.then(function(){ applyMode(); return EIH_AUTH.getUser(); })
         .then(function(u){
           if(u && u.id){
             var n = document.createElement('p');

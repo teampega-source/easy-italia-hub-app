@@ -299,11 +299,13 @@
      *  REAL: supabase.auth.signInWithPassword.
      *  DEMO: same effect as signUp — marks the device as registered.
      */
-    signIn: function (email, password) {
+    signIn: function (email, password, captchaToken) {
       return ready.then(function () {
         if (configured && supabase) {
+          var payload = { email: email, password: password };
+          if (captchaToken) payload.options = { captchaToken: captchaToken };
           return supabase.auth
-            .signInWithPassword({ email: email, password: password })
+            .signInWithPassword(payload)
             .then(function (res) {
               return { user: (res.data && res.data.user) || null, session: (res.data && res.data.session) || null, error: res.error || null };
             });
@@ -398,13 +400,13 @@
      * NEVER reveals whether the email is registered (anti-enumeration).
      * Returns { error: null } always from the caller's perspective.
      */
-    resetPassword: function (email, redirectTo) {
+    resetPassword: function (email, redirectTo, captchaToken) {
       return ready.then(function () {
         if (configured && supabase) {
-          return supabase.auth.resetPasswordForEmail(email, {
-            redirectTo: redirectTo || (window.location.origin + '/reimposta-password')
-          }).then(function () {
-            return { error: null };
+          var opts = { redirectTo: redirectTo || (window.location.origin + '/reimposta-password') };
+          if (captchaToken) opts.captchaToken = captchaToken;
+          return supabase.auth.resetPasswordForEmail(email, opts).then(function (res) {
+            return { error: (res && res.error) || null };
           }).catch(function () {
             return { error: null };
           });
