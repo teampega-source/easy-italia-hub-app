@@ -65,6 +65,10 @@ setTimeout(function(){document.documentElement.classList.remove("eih-tr-attesa")
   .reg-err{color:#c0392b;font-size:.82rem;min-height:1.1em;margin:.5rem 0 0}
   .reg-switch{font-size:.85rem;color:var(--fg-secondary);margin-top:1.2rem;text-align:center}
   .reg-switch button{background:none;border:none;padding:0;color:var(--gold);font-weight:600;cursor:pointer;font-size:.85rem}
+  .reg-forgot{margin:-.5rem 0 .9rem;text-align:right}
+  .reg-forgot a{color:var(--gold);font-weight:600;font-size:.8rem;text-decoration:none}
+  .reg-forgot a:hover{text-decoration:underline}
+  .reg-ok{color:#1e7a46;font-size:.82rem;min-height:1.1em;margin:.5rem 0 0;text-align:center}
   .reg-note{font-size:.72rem;color:var(--fg-muted);line-height:1.5;margin-top:1.6rem;text-align:center}
   .reg-note a{color:var(--fg-muted)}
   #reg-turnstile{margin: .4rem 0}
@@ -118,20 +122,27 @@ setTimeout(function(){document.documentElement.classList.remove("eih-tr-attesa")
       <form id="reg-form" novalidate>
         <div class="reg-field" id="reg-name-field">
           <label for="reg-name" id="reg-l-name" data-no-tr>Nome completo</label>
-          <input id="reg-name" type="text" placeholder="Mario Rossi" autocomplete="name" data-no-tr/>
+          <input id="reg-name" name="name" type="text" placeholder="Mario Rossi" autocomplete="name" data-no-tr/>
         </div>
         <div class="reg-field">
           <label for="reg-email" id="reg-l-mail" data-no-tr>Email</label>
-          <input id="reg-email" type="email" placeholder="name@email.com" autocomplete="email" required/ data-no-tr/>
+          <input id="reg-email" name="email" type="email" placeholder="name@email.com" autocomplete="email" required/ data-no-tr/>
         </div>
         <div class="reg-field">
           <label for="reg-pass" id="reg-l-pass" data-no-tr>Password</label>
-          <input id="reg-pass" type="password" placeholder="••••••••" autocomplete="new-password" required minlength="8"/>
+          <input id="reg-pass" name="password" type="password" placeholder="••••••••" autocomplete="new-password" required minlength="8"/>
         </div>
+        <p class="reg-forgot" id="reg-forgot" style="display:none"><a href="/reimposta-password" id="reg-forgot-a" data-no-tr>Password dimenticata</a></p>
         <div id="reg-turnstile"></div>
         <button type="submit" class="reg-submit" id="reg-submit" data-no-tr>Registrati gratis</button>
         <p class="reg-err" id="reg-err" data-no-tr role="alert"></p>
       </form>
+
+      <button type="button" class="reg-google" id="reg-magic" style="margin-top:.8rem">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 6 10-6"/></svg>
+        <span id="reg-magic-t" data-no-tr>Invia un link di accesso via email</span>
+      </button>
+      <p class="reg-ok" id="reg-ok" role="status"></p>
 
       <p class="reg-switch"><span id="reg-switch-text" data-no-tr>Hai già un account?</span> <button type="button" id="reg-switch" data-no-tr>Accedi</button></p>
       <p class="reg-note" id="reg-note" data-no-tr>Registrandoti accetti i <a href="/termini">Termini di Servizio</a> e la <a href="/privacy">Privacy Policy</a>.</p>
@@ -179,7 +190,7 @@ setTimeout(function(){document.documentElement.classList.remove("eih-tr-attesa")
       corta:'La password deve avere almeno 8 caratteri.', bot:'Completa la verifica anti-bot.',
       usata:'Indirizzo già in uso. Prova ad accedere.', noReg:'Registrazione non riuscita. Riprova.',
       noAcc:'Email o password non corretti.', imprevisto:'Errore imprevisto. Riprova.',
-      google:"Continua con Google", oppure:"oppure", lName:"Nome completo", lMail:"Email", lPass:"Password", note:"Registrandoti accetti i <a href=\"/termini\">Termini di Servizio</a> e la <a href=\"/privacy\">Privacy Policy</a>.", claimT:"Tutta l'Italia, spiegata semplice.", claimS:"Permesso di soggiorno, lavoro, casa, sanità: guide verificate, un assistente AI che parla la tua lingua e una community che ti capisce.", mailT:"Controlla la tua email", mailS:"Abbiamo inviato un link a {mail}. Clicca sul link per attivare il tuo account, poi accedi.", gDemo:"Accesso Google non disponibile in modalità demo.", gKo:"Accesso con Google non riuscito. Riprova." },
+      google:"Continua con Google", oppure:"oppure", lName:"Nome completo", lMail:"Email", lPass:"Password", note:"Registrandoti accetti i <a href=\"/termini\">Termini di Servizio</a> e la <a href=\"/privacy\">Privacy Policy</a>.", claimT:"Tutta l'Italia, spiegata semplice.", claimS:"Permesso di soggiorno, lavoro, casa, sanità: guide verificate, un assistente AI che parla la tua lingua e una community che ti capisce.", mailT:"Controlla la tua email", mailS:"Abbiamo inviato un link a {mail}. Clicca sul link per attivare il tuo account, poi accedi.", gDemo:"Accesso Google non disponibile in modalità demo.", gKo:"Accesso con Google non riuscito. Riprova.", forgot:'Password dimenticata', magic:'Invia un link di accesso via email', serveMail:'Scrivi prima la tua email.', magicSent:'Ti abbiamo inviato un link via email. Aprilo per accedere. Controlla anche la posta indesiderata.', magicKo:'Non è stato possibile inviare il link. Riprova più tardi.', gOff:'Accesso con Google non ancora attivo. Riprova più tardi.' },
     en:{ tS:'Create your free account', tL:'Welcome back',
       sS:'Step-by-step guides, an AI advisor in 4 languages, your documents kept safe and the Sri Lankan community in Italy. Free.',
       sL:'Sign in to your Easy Italia Hub account.', bS:'Sign up free', bL:'Sign in',
@@ -188,7 +199,7 @@ setTimeout(function(){document.documentElement.classList.remove("eih-tr-attesa")
       corta:'The password needs at least 8 characters.', bot:'Complete the anti-bot check.',
       usata:'That address is already in use. Try signing in.', noReg:'Sign-up failed. Please try again.',
       noAcc:'Wrong email or password.', imprevisto:'Something went wrong. Please try again.',
-      google:"Continue with Google", oppure:"or", lName:"Full name", lMail:"Email", lPass:"Password", note:"By signing up you accept the <a href=\"/termini\">Terms of Service</a> and the <a href=\"/privacy\">Privacy Policy</a>.", claimT:"All of Italy, explained simply.", claimS:"Residence permit, work, housing, healthcare: verified guides, an AI assistant that speaks your language and a community that understands you.", mailT:"Check your email", mailS:"We sent a link to {mail}. Click the link to activate your account, then sign in.", gDemo:"Google sign-in is not available in demo mode.", gKo:"Google sign-in failed. Please try again." },
+      google:"Continue with Google", oppure:"or", lName:"Full name", lMail:"Email", lPass:"Password", note:"By signing up you accept the <a href=\"/termini\">Terms of Service</a> and the <a href=\"/privacy\">Privacy Policy</a>.", claimT:"All of Italy, explained simply.", claimS:"Residence permit, work, housing, healthcare: verified guides, an AI assistant that speaks your language and a community that understands you.", mailT:"Check your email", mailS:"We sent a link to {mail}. Click the link to activate your account, then sign in.", gDemo:"Google sign-in is not available in demo mode.", gKo:"Google sign-in failed. Please try again.", forgot:'Forgot password', magic:'Email me a sign-in link', serveMail:'Enter your email first.', magicSent:'We sent a link to your email. Open it to sign in. Check your spam folder too.', magicKo:'We could not send the link. Please try again later.', gOff:'Google sign-in is not active yet. Please try again later.' },
     si:{ tS:'ඔබේ නොමිලේ ගිණුම සාදන්න', tL:'නැවත සාදරයෙන් පිළිගනිමු',
       sS:'පියවරෙන් පියවර මාර්ගෝපදේශ, භාෂා 4කින් AI උපදේශක, ආරක්ෂිත ලේඛන සහ ඉතාලියේ ශ්‍රී ලාංකික ප්‍රජාව. නොමිලේ.',
       sL:'ඔබේ Easy Italia Hub ගිණුමට ඇතුළු වන්න.', bS:'නොමිලේ ලියාපදිංචි වන්න', bL:'ඇතුළු වන්න',
@@ -197,7 +208,7 @@ setTimeout(function(){document.documentElement.classList.remove("eih-tr-attesa")
       corta:'මුරපදයට අවම වශයෙන් අකුරු 8ක් අවශ්‍යයි.', bot:'රොබෝ නොවන බව තහවුරු කරන්න.',
       usata:'මෙම ලිපිනය දැනටමත් භාවිතයේ ඇත. ඇතුළු වීමට උත්සාහ කරන්න.', noReg:'ලියාපදිංචිය අසාර්ථකයි. නැවත උත්සාහ කරන්න.',
       noAcc:'ඊමේල් හෝ මුරපදය වැරදියි.', imprevisto:'යමක් වැරදී ඇත. නැවත උත්සාහ කරන්න.',
-      google:"Google සමඟ ඉදිරියට", oppure:"හෝ", lName:"සම්පූර්ණ නම", lMail:"ඊමේල්", lPass:"මුරපදය", note:"ලියාපදිංචි වීමෙන් ඔබ <a href=\"/termini\">සේවා කොන්දේසි</a> සහ <a href=\"/privacy\">රහස්‍යතා ප්‍රතිපත්තිය</a> පිළිගනී.", claimT:"මුළු ඉතාලියම, සරලව පැහැදිලි කර.", claimS:"පදිංචි බලපත්‍රය, රැකියාව, නිවාස, සෞඛ්‍ය: තහවුරු කළ මාර්ගෝපදේශ, ඔබේ භාෂාව කතා කරන AI සහායකයෙක් සහ ඔබව තේරුම් ගන්නා ප්‍රජාවක්.", mailT:"ඔබේ ඊමේල් පරීක්ෂා කරන්න", mailS:"අපි {mail} වෙත සබැඳියක් යැව්වා. ගිණුම සක්‍රිය කිරීමට සබැඳිය ක්ලික් කර, පසුව ඇතුළු වන්න.", gDemo:"ආදර්ශන ආකාරයේදී Google පිවිසුම ලබා ගත නොහැක.", gKo:"Google පිවිසුම අසාර්ථකයි. නැවත උත්සාහ කරන්න." },
+      google:"Google සමඟ ඉදිරියට", oppure:"හෝ", lName:"සම්පූර්ණ නම", lMail:"ඊමේල්", lPass:"මුරපදය", note:"ලියාපදිංචි වීමෙන් ඔබ <a href=\"/termini\">සේවා කොන්දේසි</a> සහ <a href=\"/privacy\">රහස්‍යතා ප්‍රතිපත්තිය</a> පිළිගනී.", claimT:"මුළු ඉතාලියම, සරලව පැහැදිලි කර.", claimS:"පදිංචි බලපත්‍රය, රැකියාව, නිවාස, සෞඛ්‍ය: තහවුරු කළ මාර්ගෝපදේශ, ඔබේ භාෂාව කතා කරන AI සහායකයෙක් සහ ඔබව තේරුම් ගන්නා ප්‍රජාවක්.", mailT:"ඔබේ ඊමේල් පරීක්ෂා කරන්න", mailS:"අපි {mail} වෙත සබැඳියක් යැව්වා. ගිණුම සක්‍රිය කිරීමට සබැඳිය ක්ලික් කර, පසුව ඇතුළු වන්න.", gDemo:"ආදර්ශන ආකාරයේදී Google පිවිසුම ලබා ගත නොහැක.", gKo:"Google පිවිසුම අසාර්ථකයි. නැවත උත්සාහ කරන්න.", forgot:'මුරපදය අමතකද', magic:'ඊමේල් සබැඳියකින් පිවිසෙන්න', serveMail:'පළමුව ඔබේ ඊමේල් ලියන්න.', magicSent:'ඔබේ ඊමේල් වෙත සබැඳියක් යැව්වා. පිවිසීමට එය විවෘත කරන්න. අයාචිත තැපෑලද පරීක්ෂා කරන්න.', magicKo:'සබැඳිය යැවීමට නොහැකි විය. පසුව නැවත උත්සාහ කරන්න.', gOff:'Google පිවිසුම තවම ක්‍රියාත්මක නැත. පසුව නැවත උත්සාහ කරන්න.' },
     ta:{ tS:'உங்கள் இலவசக் கணக்கை உருவாக்குங்கள்', tL:'மீண்டும் வரவேற்கிறோம்',
       sS:'படிப்படியான வழிகாட்டிகள், 4 மொழிகளில் AI ஆலோசகர், பாதுகாப்பான ஆவணங்கள், இத்தாலியில் இலங்கை சமூகம். இலவசம்.',
       sL:'உங்கள் Easy Italia Hub கணக்கில் நுழையுங்கள்.', bS:'இலவசமாகப் பதிவு செய்', bL:'நுழைய',
@@ -206,7 +217,7 @@ setTimeout(function(){document.documentElement.classList.remove("eih-tr-attesa")
       corta:'கடவுச்சொல்லுக்கு குறைந்தது 8 எழுத்துகள் தேவை.', bot:'ரோபோ அல்ல எனச் சரிபாருங்கள்.',
       usata:'இந்த முகவரி ஏற்கனவே பயன்பாட்டில் உள்ளது. நுழைய முயற்சியுங்கள்.', noReg:'பதிவு தோல்வி. மீண்டும் முயற்சியுங்கள்.',
       noAcc:'மின்னஞ்சல் அல்லது கடவுச்சொல் தவறு.', imprevisto:'ஏதோ தவறு நடந்தது. மீண்டும் முயற்சியுங்கள்.',
-      google:"Google உடன் தொடரவும்", oppure:"அல்லது", lName:"முழுப் பெயர்", lMail:"மின்னஞ்சல்", lPass:"கடவுச்சொல்", note:"பதிவு செய்வதன் மூலம் <a href=\"/termini\">சேவை விதிகளையும்</a> <a href=\"/privacy\">தனியுரிமைக் கொள்கையையும்</a> ஏற்கிறீர்கள்.", claimT:"இத்தாலி முழுவதும், எளிமையாக விளக்கப்பட்டது.", claimS:"குடியிருப்பு அனுமதி, வேலை, வீடு, சுகாதாரம்: சரிபார்க்கப்பட்ட வழிகாட்டிகள், உங்கள் மொழி பேசும் AI உதவியாளர், உங்களைப் புரிந்துகொள்ளும் சமூகம்.", mailT:"உங்கள் மின்னஞ்சலைப் பாருங்கள்", mailS:"{mail} க்கு ஒரு இணைப்பை அனுப்பியுள்ளோம். கணக்கைச் செயல்படுத்த இணைப்பைச் சொடுக்கி, பின்னர் நுழையுங்கள்.", gDemo:"டெமோ பயன்முறையில் Google நுழைவு கிடைக்காது.", gKo:"Google நுழைவு தோல்வி. மீண்டும் முயற்சியுங்கள்." }
+      google:"Google உடன் தொடரவும்", oppure:"அல்லது", lName:"முழுப் பெயர்", lMail:"மின்னஞ்சல்", lPass:"கடவுச்சொல்", note:"பதிவு செய்வதன் மூலம் <a href=\"/termini\">சேவை விதிகளையும்</a> <a href=\"/privacy\">தனியுரிமைக் கொள்கையையும்</a> ஏற்கிறீர்கள்.", claimT:"இத்தாலி முழுவதும், எளிமையாக விளக்கப்பட்டது.", claimS:"குடியிருப்பு அனுமதி, வேலை, வீடு, சுகாதாரம்: சரிபார்க்கப்பட்ட வழிகாட்டிகள், உங்கள் மொழி பேசும் AI உதவியாளர், உங்களைப் புரிந்துகொள்ளும் சமூகம்.", mailT:"உங்கள் மின்னஞ்சலைப் பாருங்கள்", mailS:"{mail} க்கு ஒரு இணைப்பை அனுப்பியுள்ளோம். கணக்கைச் செயல்படுத்த இணைப்பைச் சொடுக்கி, பின்னர் நுழையுங்கள்.", gDemo:"டெமோ பயன்முறையில் Google நுழைவு கிடைக்காது.", gKo:"Google நுழைவு தோல்வி. மீண்டும் முயற்சியுங்கள்.", forgot:'கடவுச்சொல் மறந்துவிட்டதா', magic:'மின்னஞ்சல் இணைப்பு மூலம் நுழையுங்கள்', serveMail:'முதலில் உங்கள் மின்னஞ்சலை உள்ளிடுங்கள்.', magicSent:'உங்கள் மின்னஞ்சலுக்கு ஒரு இணைப்பை அனுப்பியுள்ளோம். நுழைய அதைத் திறக்கவும். ஸ்பேம் கோப்பையும் சரிபார்க்கவும்.', magicKo:'இணைப்பை அனுப்ப முடியவில்லை. பின்னர் மீண்டும் முயற்சியுங்கள்.', gOff:'Google நுழைவு இன்னும் செயலில் இல்லை. பின்னர் மீண்டும் முயற்சியுங்கள்.' }
   };
   function tr(){ var l=window.EIH_LANG; try{ l=localStorage.getItem('eih-lang')||l; }catch(e){} return TR[l]||TR.en; }
 
@@ -238,6 +249,9 @@ setTimeout(function(){document.documentElement.classList.remove("eih-tr-attesa")
     el('reg-switch-text').textContent = s ? T.qS : T.qL;
     el('reg-switch').textContent = s ? T.lS : T.lL;
     el('reg-pass').setAttribute('autocomplete', s ? 'new-password' : 'current-password');
+    var fg = el('reg-forgot'); if (fg) fg.style.display = s ? 'none' : '';
+    var fa = el('reg-forgot-a'); if (fa) fa.textContent = T.forgot;
+    var mt = el('reg-magic-t'); if (mt) mt.textContent = T.magic;
     var ts = el('reg-turnstile');
     if(window.EIH_AUTH && EIH_AUTH.captchaEnabled && EIH_AUTH.captchaEnabled()){
       ts.style.display = s ? '' : 'none';
@@ -306,6 +320,7 @@ setTimeout(function(){document.documentElement.classList.remove("eih-tr-attesa")
           : T.noAcc;
         restore(); return;
       }
+      if(window.EIH_AUTH && EIH_AUTH.rememberPassword) EIH_AUTH.rememberPassword(email, pass);
       notifySignup();
       segnalaIscrizione();
       if(res && !res.demo && res.user && !res.session){
@@ -351,6 +366,29 @@ setTimeout(function(){document.documentElement.classList.remove("eih-tr-attesa")
     videoLingua();
   });
 
+  el('reg-magic').addEventListener('click', function(){
+    var email=el('reg-email').value.trim(), err=el('reg-err'), ok=el('reg-ok'), btn=el('reg-magic');
+    err.textContent=''; ok.textContent='';
+    var T = tr();
+    if(!email){ err.textContent=T.serveMail; el('reg-email').focus(); return; }
+    if(!/^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/.test(email)){ err.textContent=T.mail; el('reg-email').focus(); return; }
+    if(!window.EIH_AUTH || !EIH_AUTH.signInWithMagicLink){ err.textContent=T.gDemo; return; }
+    btn.disabled=true;
+    EIH_AUTH.ready.then(function(){
+      var tok='';
+      if(EIH_AUTH.captchaEnabled && EIH_AUTH.captchaEnabled()){
+        tok = EIH_AUTH.getCaptchaToken();
+        if(!tok){ err.textContent=T.bot; return null; }
+      }
+      return EIH_AUTH.signInWithMagicLink(email, location.origin + dest, tok).then(function(res){
+        if(EIH_AUTH.resetCaptcha) EIH_AUTH.resetCaptcha();
+        if(res && res.demo){ err.textContent=T.gDemo; return; }
+        if(res && res.error){ err.textContent=T.magicKo; return; }
+        ok.textContent=T.magicSent;
+      });
+    }).catch(function(){ err.textContent=T.imprevisto; }).then(function(){ btn.disabled=false; });
+  });
+
   el('reg-google').addEventListener('click', function(){
     var err=el('reg-err'); err.textContent='';
     if(!window.EIH_AUTH){ err.textContent=tr().gDemo; return; }
@@ -361,7 +399,7 @@ setTimeout(function(){document.documentElement.classList.remove("eih-tr-attesa")
       return EIH_AUTH.signInWithGoogle(location.origin + dest);
     }).then(function(res){
       if(res && res.demo) err.textContent=tr().gDemo;
-      else if(res && res.error) err.textContent=tr().gKo;
+      else if(res && res.error){ var gm=String(res.error.message||''); err.textContent=/not enabled|unsupported/i.test(gm) ? tr().gOff : tr().gKo; }
     }).catch(function(){ err.textContent=tr().gKo; });
   });
 

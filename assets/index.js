@@ -717,6 +717,7 @@ async function eihSubmitAuth(){
     }
     return;
   }
+  if(window.EIH_AUTH&&window.EIH_AUTH.rememberPassword)window.EIH_AUTH.rememberPassword(email,pass);
   if(authMode==='signup')eihNotifySignup(email,name);
   if(needConfirm){
     const modal=document.querySelector('#auth-modal .modal');
@@ -735,7 +736,7 @@ async function eihGoogleAuth(){
       await window.EIH_AUTH.ready;
       const res=await window.EIH_AUTH.signInWithGoogle(location.origin+'/dashboard');
       if(res&&res.demo){if(errEl)errEl.textContent='Accesso Google non disponibile in modalità demo.';}
-      else if(res&&res.error){if(errEl)errEl.textContent='Accesso con Google non riuscito. Riprova.';}
+      else if(res&&res.error){var gm=String(res.error.message||'');if(errEl)errEl.textContent=/not enabled|unsupported/i.test(gm)?'Accesso con Google non ancora attivo. Riprova più tardi.':'Accesso con Google non riuscito. Riprova.';}
       else return; // redirect in corso
     }
   }catch(e){if(errEl)errEl.textContent='Accesso con Google non riuscito. Riprova.';}

@@ -45,6 +45,9 @@
   .err{color:var(--red);font-size:13.5px;margin:10px 0 0;min-height:18px}
   .auth-foot{margin-top:18px;font-size:13px;color:var(--muted)}
   .auth-foot a{color:var(--ink);font-weight:600}
+  .auth-forgot{margin:12px 0 0;text-align:center;font-size:13.5px}
+  .auth-forgot a{color:#0f6b4f;font-weight:600;text-decoration:none}
+  .auth-forgot a:hover{text-decoration:underline}
 
   /* ── App ── */
   .shell{display:flex;min-height:100vh}
@@ -139,11 +142,12 @@
     <h1>Gestione Easy Italia Hub</h1>
     <p class="sub">Area riservata al titolare e ai collaboratori.</p>
     <form id="login-form" novalidate>
-      <label class="field"><span>Email</span><input type="email" id="login-email" autocomplete="username" required></label>
-      <label class="field"><span>Password</span><input type="password" id="login-pass" autocomplete="current-password" required></label>
+      <label class="field"><span>Email</span><input type="email" id="login-email" name="email" autocomplete="username" required></label>
+      <label class="field"><span>Password</span><input type="password" id="login-pass" name="password" autocomplete="current-password" required></label>
       <button class="btn block" type="submit" id="login-btn">Entra</button>
       <p class="err" id="login-err" role="alert"></p>
     </form>
+    <p class="auth-forgot"><a href="/reimposta-password?next=/gestione">Password dimenticata</a></p>
     <p class="auth-foot">Usa l'email e la password del tuo account Easy Italia Hub. Non hai un account? <a href="/registrati">Registrati sul sito</a>, poi torna qui.</p>
   </div>
 </section>
@@ -756,6 +760,13 @@ content.addEventListener('submit', async (e) => {
 });
 
 // ── Login / logout ──────────────────────────────────────────────
+function rememberLogin(email, password) {
+  try {
+    if (window.PasswordCredential && navigator.credentials && navigator.credentials.store) {
+      navigator.credentials.store(new window.PasswordCredential({ id: email, name: email, password: password })).catch(() => {});
+    }
+  } catch (e) {}
+}
 $('#login-form').addEventListener('submit', async (e) => {
   e.preventDefault();
   const email = $('#login-email').value.trim();
@@ -767,6 +778,7 @@ $('#login-form').addEventListener('submit', async (e) => {
   btn.disabled = true; btn.textContent = 'Accesso…';
   try {
     const { error } = await state.sb.auth.signInWithPassword({ email, password: pass });
+    if (!error) rememberLogin(email, pass);
     if (error) {
       const m = String(error.message || '');
       err.textContent = /invalid login credentials/i.test(m) ? 'Email o password non corretti.' : /email not confirmed/i.test(m) ? 'Devi prima confermare l’email (controlla la posta).' : 'Accesso non riuscito. Riprova.';

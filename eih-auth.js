@@ -316,6 +316,41 @@
     },
 
     /**
+     * Access via link email (senza password).
+     *  REAL: supabase.auth.signInWithOtp → invia un link di accesso; al primo uso crea l'account.
+     *  DEMO: { demo:true, error:null }.
+     */
+    signInWithMagicLink: function (email, redirectTo, captchaToken) {
+      return ready.then(function () {
+        if (configured && supabase) {
+          var opts = { emailRedirectTo: redirectTo || (window.location.origin + '/dashboard') };
+          if (captchaToken) opts.captchaToken = captchaToken;
+          return supabase.auth.signInWithOtp({ email: email, options: opts }).then(function (res) {
+            return { error: (res && res.error) || null };
+          });
+        }
+        return { demo: true, error: null };
+      });
+    },
+
+    /**
+     * Chiede al browser di salvare email e password (PasswordCredential API).
+     * Funziona su Chrome/Edge/Android; gli altri browser usano i campi del modulo
+     * (name + autocomplete corretto). Non genera mai errori.
+     */
+    rememberPassword: function (email, password) {
+      try {
+        if (typeof window === 'undefined' || !window.PasswordCredential) return false;
+        if (!navigator.credentials || typeof navigator.credentials.store !== 'function') return false;
+        if (!email || !password) return false;
+        var cred = new window.PasswordCredential({ id: email, name: email, password: password });
+        var p = navigator.credentials.store(cred);
+        if (p && typeof p.catch === 'function') p.catch(function () {});
+        return true;
+      } catch (e) { return false; }
+    },
+
+    /**
      * Sign out.
      *  REAL: supabase.auth.signOut.
      *  DEMO: clears the local registered gate + demo profile.
@@ -344,7 +379,7 @@
       return ready.then(function () {
         if (configured && supabase) {
           return supabase.auth.resetPasswordForEmail(email, {
-            redirectTo: redirectTo || (window.location.origin + '/dashboard')
+            redirectTo: redirectTo || (window.location.origin + '/reimposta-password')
           }).then(function () {
             return { error: null };
           }).catch(function () {

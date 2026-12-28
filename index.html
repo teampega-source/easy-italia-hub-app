@@ -1404,21 +1404,21 @@ body.has-si-bar .hero,html.si-bar-on .hero{padding-top:var(--sp-4)}
     <form onsubmit="event.preventDefault();eihSubmitAuth();return false;" style="display:flex;flex-direction:column;gap:var(--sp-2)">
       <div id="name-field" style="display:none;flex-direction:column;gap:.4rem">
         <label for="auth-name" style="font-size:var(--text-xs);color:var(--fg-secondary);font-weight:500">Nome completo</label>
-        <input id="auth-name" type="text" class="ch-in" style="min-height:42px" placeholder="Mario Rossi" autocomplete="name"/>
+        <input id="auth-name" name="name" type="text" class="ch-in" style="min-height:42px" placeholder="Mario Rossi" autocomplete="name"/>
       </div>
       <div style="display:flex;flex-direction:column;gap:.4rem">
         <label for="auth-email" style="font-size:var(--text-xs);color:var(--fg-secondary);font-weight:500">Email</label>
-        <input id="auth-email" type="email" class="ch-in" style="min-height:42px" placeholder="nome@email.com" autocomplete="email" required/ data-no-tr/>
+        <input id="auth-email" name="email" type="email" class="ch-in" style="min-height:42px" placeholder="nome@email.com" autocomplete="username" required/ data-no-tr/>
       </div>
       <div style="display:flex;flex-direction:column;gap:.4rem">
         <label for="auth-pass" style="font-size:var(--text-xs);color:var(--fg-secondary);font-weight:500">Password</label>
-        <input id="auth-pass" type="password" class="ch-in" style="min-height:42px" placeholder="••••••••" autocomplete="current-password" required/>
+        <input id="auth-pass" name="password" type="password" class="ch-in" style="min-height:42px" placeholder="••••••••" autocomplete="current-password" required/>
       </div>
       <div id="auth-turnstile" style="display:none;margin-top:.2rem"></div>
       <button type="submit" class="btn-primary" style="justify-content:center;margin-top:.5rem" id="auth-submit">Accedi</button>
       <p id="auth-error-msg" role="alert" style="color:#e53e3e;font-size:var(--text-xs);text-align:center;min-height:1em;margin-top:.25rem"></p>
       <p id="auth-forgot-row" style="text-align:center;font-size:var(--text-xs);color:var(--fg-muted);margin-top:.1rem">
-        <button type="button" class="ad-cta" onclick="triggerPasswordReset()" style="color:var(--fg-muted)">Password dimenticata?</button>
+        <a class="ad-cta" href="/reimposta-password" style="color:var(--fg-muted)">Password dimenticata</a>
       </p>
     </form>
     <div style="display:flex;align-items:center;gap:.6rem;margin:var(--sp-2) 0;color:var(--fg-muted);font-size:var(--text-xs)">

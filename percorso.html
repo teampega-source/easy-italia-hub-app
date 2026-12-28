@@ -735,9 +735,10 @@ html[data-theme="dark"] .site-nav{background:#1c1916}
       <p class="modal-sub" id="auth-sub">Registrati gratis e sblocca il tuo percorso</p>
     </div>
     <form onsubmit="event.preventDefault();completeAuth()">
-      <div class="field" id="name-field"><label for="auth-name" data-i18n="auth.name">Nome completo</label><input id="auth-name" type="text" placeholder="Mario Rossi" autocomplete="name"/></div>
-      <div class="field"><label for="auth-email" data-i18n="auth.email">Email</label><input id="auth-email" type="email" placeholder="nome@email.com" autocomplete="email" required/ data-no-tr/></div>
-      <div class="field"><label for="auth-pass" data-i18n="auth.pass">Password</label><input id="auth-pass" type="password" placeholder="••••••••" autocomplete="new-password" required/></div>
+      <div class="field" id="name-field"><label for="auth-name" data-i18n="auth.name">Nome completo</label><input id="auth-name" name="name" type="text" placeholder="Mario Rossi" autocomplete="name"/></div>
+      <div class="field"><label for="auth-email" data-i18n="auth.email">Email</label><input id="auth-email" name="email" type="email" placeholder="nome@email.com" autocomplete="username" required/ data-no-tr/></div>
+      <div class="field"><label for="auth-pass" data-i18n="auth.pass">Password</label><input id="auth-pass" name="password" type="password" placeholder="••••••••" autocomplete="new-password" required/></div>
+      <p id="auth-forgot" style="display:none;text-align:right;margin:.1rem 0 .7rem"><a href="/reimposta-password" data-no-tr style="font-size:.78rem">Password dimenticata</a></p>
       <button type="submit" class="btn-primary" id="auth-submit" data-i18n="auth.signup">Registrati gratis</button>
     </form>
     <p class="modal-switch"><span id="auth-switch-text" data-i18n="auth.haveAccount">Hai già un account?</span> <button id="auth-switch" onclick="switchAuth()" data-i18n="auth.login">Accedi</button></p>
@@ -1147,6 +1148,8 @@ function applyAuthMode(){
   document.getElementById('auth-sub').textContent=s?t('auth.createSub'):t('auth.welcomeSub');
   document.getElementById('auth-submit').textContent=s?t('auth.signup'):t('auth.login');
   document.getElementById('name-field').style.display=s?'flex':'none';
+  document.getElementById('auth-pass').setAttribute('autocomplete',s?'new-password':'current-password');
+  var _fg=document.getElementById('auth-forgot'); if(_fg)_fg.style.display=s?'none':'';
   document.getElementById('auth-switch-text').textContent=s?t('auth.haveAccount'):t('auth.noAccount');
   document.getElementById('auth-switch').textContent=s?t('auth.login'):t('auth.signup');
 }

@@ -510,16 +510,16 @@
       '<p class="modal-sub" id="auth-sub">Accedi al tuo account Easy Italia Hub</p></div>'+
       '<form onsubmit="event.preventDefault();eihSubmitAuth();return false;" style="display:flex;flex-direction:column;gap:var(--sp-2)">'+
       '<div id="name-field" style="display:none;flex-direction:column;gap:.4rem"><label for="auth-name" style="font-size:.75rem;color:var(--fg-secondary);font-weight:500">Nome completo</label>'+
-      '<input id="auth-name" type="text" class="ch-in" placeholder="Mario Rossi" autocomplete="name"/></div>'+
+      '<input id="auth-name" name="name" type="text" class="ch-in" placeholder="Mario Rossi" autocomplete="name"/></div>'+
       '<div style="display:flex;flex-direction:column;gap:.4rem"><label for="auth-email" style="font-size:.75rem;color:var(--fg-secondary);font-weight:500">Email</label>'+
-      '<input id="auth-email" type="email" class="ch-in" placeholder="nome@email.com" autocomplete="email" required/></div>'+
+      '<input id="auth-email" name="email" type="email" class="ch-in" placeholder="nome@email.com" autocomplete="username" required/></div>'+
       '<div style="display:flex;flex-direction:column;gap:.4rem"><label for="auth-pass" style="font-size:.75rem;color:var(--fg-secondary);font-weight:500">Password</label>'+
-      '<input id="auth-pass" type="password" class="ch-in" placeholder="••••••••" autocomplete="current-password" required/></div>'+
+      '<input id="auth-pass" name="password" type="password" class="ch-in" placeholder="••••••••" autocomplete="current-password" required/></div>'+
       '<div id="auth-turnstile" style="display:none;margin-top:.2rem"></div>'+
       '<button type="submit" class="btn-primary" style="justify-content:center;margin-top:.5rem" id="auth-submit">Accedi</button>'+
       '<p id="auth-error-msg" role="alert" style="color:#e53e3e;font-size:.75rem;text-align:center;min-height:1em;margin-top:.25rem"></p>'+
       '<p id="auth-forgot-row" style="text-align:center;font-size:.75rem;color:var(--fg-muted);margin-top:.1rem">'+
-      '<button type="button" class="ad-cta" onclick="triggerPasswordReset()" style="color:var(--fg-muted)">Password dimenticata?</button></p>'+
+      '<a class="ad-cta" href="/reimposta-password" style="color:var(--fg-muted)">Password dimenticata</a></p>'+
       '</form>'+
       '<div style="display:flex;align-items:center;gap:.6rem;margin:1rem 0;color:var(--fg-muted);font-size:.75rem">'+
       '<span style="flex:1;height:1px;background:var(--border,#e2e8f0)"></span>oppure<span style="flex:1;height:1px;background:var(--border,#e2e8f0)"></span></div>'+
@@ -593,6 +593,7 @@
         if(errEl){var msg=(authErr.message||'').toLowerCase();errEl.textContent=_authMode==='signup'?(msg.includes('already')||msg.includes('registered')?'Indirizzo già in uso. Prova ad accedere.':'Registrazione non riuscita. Riprova.'):'Email o password non corretti.';}
         return;
       }
+      if(window.EIH_AUTH&&window.EIH_AUTH.rememberPassword)window.EIH_AUTH.rememberPassword(email,pass);
       // Benvenuto + avviso admin via Resend: l'SMTP di Supabase è limitato.
       if(_authMode==='signup'){
         var lg=window.EIH_LANG||'en';try{lg=localStorage.getItem('eih-lang')||lg;}catch(e){}
@@ -616,7 +617,7 @@
           await window.EIH_AUTH.ready;
           var res=await window.EIH_AUTH.signInWithGoogle(location.origin+'/dashboard');
           if(res&&res.demo){if(errEl)errEl.textContent='Accesso Google non disponibile in modalità demo.';}
-          else if(res&&res.error){if(errEl)errEl.textContent='Accesso con Google non riuscito. Riprova.';}
+          else if(res&&res.error){var gm=String(res.error.message||'');if(errEl)errEl.textContent=/not enabled|unsupported/i.test(gm)?'Accesso con Google non ancora attivo. Riprova più tardi.':'Accesso con Google non riuscito. Riprova.';}
           else return;
         }
       }catch(e){if(errEl)errEl.textContent='Accesso con Google non riuscito. Riprova.';}
