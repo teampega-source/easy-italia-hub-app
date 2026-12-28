@@ -173,7 +173,9 @@ setTimeout(function(){document.documentElement.classList.remove("eih-tr-attesa")
   var params = new URLSearchParams(location.search);
   if(params.get('mode') === 'login') mode = 'login';
   var next = params.get('next');
-  var dest = (next && next.startsWith('/') && !next.startsWith('//')) ? next : '/dashboard';
+  /* Dopo l'accesso si torna solo nelle pagine che servono davvero. */
+  var DEST_OK = ['/dashboard', '/percorso', '/lavoro', '/mercatino', '/corsi', '/#newsletter'];
+  var dest = DEST_OK.indexOf(next) !== -1 ? next : '/dashboard';
 
   var el = function(id){ return document.getElementById(id); };
 
