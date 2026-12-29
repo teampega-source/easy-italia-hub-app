@@ -408,7 +408,7 @@
           return supabase.auth.resetPasswordForEmail(email, opts).then(function (res) {
             return { error: (res && res.error) || null };
           }).catch(function () {
-            return { error: null };
+            return { error: { message: 'network' } };
           });
         }
         return { error: null, demo: true };

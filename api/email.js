@@ -29,7 +29,12 @@ module.exports = async function handler(req, res) {
   catch (e) { return res.status(400).json({ error: 'JSON non valido.' }); }
 
   const type = ['newsletter', 'remind', 'signup'].includes(body.type) ? body.type : 'contact';
-  const captchaOk = await verifyTurnstile(req, body.turnstileToken || body['cf-turnstile-response']);
+  /* La registrazione è già protetta da Turnstile su Supabase Auth: qui non
+     arriva un secondo token (il primo è monouso). Restano protetti contatti,
+     newsletter e promemoria. */
+  const captchaOk = type === 'signup'
+    ? true
+    : await verifyTurnstile(req, body.turnstileToken || body['cf-turnstile-response']);
   if (!captchaOk) return json(res, 400, { error: 'Verifica anti-bot non riuscita. Ricarica e riprova.' });
   const ip = clientIp(req);
   const rlName = type === 'remind' ? 'email-remind' : 'email';
