@@ -15,6 +15,9 @@ inglese. La newsletter usa la lingua salvata sull'iscritto. La dashboard invia
 - **Limite noto:** il recupero password per chi non è loggato usa l'ultima lingua
 salvata nel profilo; chi non ne ha una riceve l'inglese. La modifica della
 lingua mentre si è loggati viene salvata al caricamento successivo o al login.
+- **Altri invii automatici:** digest settimanale della newsletter, promemoria automatici
+  delle scadenze (cron) e avvisi volo hanno l'inglese come default o come lingua base.
+  I promemoria automatici leggono `user_metadata.lang`; se manca, inglese.
 - **Cache:** `sw.js` portato a `eih-v110`.
 
 ## 3 agosto: la lingua predefinita del sito è l'inglese

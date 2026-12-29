@@ -14,6 +14,46 @@ const RESEND = process.env.RESEND_API_KEY;
 const FROM = 'Easy Italia Hub <promemoria@easyitaliahub.it>';
 const OFFSETS = [30, 7, 1]; // giorni al termine per cui avvisiamo
 
+const D = {
+  en: {
+    months: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+    title: '⏰ Deadline reminders', intro: 'These deadlines saved in your Dashboard are coming up:',
+    open: 'Open your Dashboard →',
+    foot: 'You receive this email because you saved deadlines on Easy Italia Hub with reminders on. Always check dates and requirements on the official source.',
+    tomorrow: 'tomorrow', inDays: d => `in ${d} days`,
+    subjTomorrow: '⏰ Deadline tomorrow — check your Dashboard', subjSoon: '⏰ Upcoming deadlines on Easy Italia Hub',
+    pushTomorrow: '⏰ Deadline tomorrow!', deadline: 'Deadline', deadlines: 'deadlines', coming: 'coming up', pushIn: 'tomorrow',
+  },
+  it: {
+    months: ['gen', 'feb', 'mar', 'apr', 'mag', 'giu', 'lug', 'ago', 'set', 'ott', 'nov', 'dic'],
+    title: '⏰ Promemoria scadenze', intro: 'Queste scadenze salvate nella tua Dashboard si stanno avvicinando:',
+    open: 'Apri la tua Dashboard →',
+    foot: 'Ricevi questa email perché hai salvato scadenze su Easy Italia Hub con promemoria attivi. Verifica sempre date e requisiti sulla fonte ufficiale.',
+    tomorrow: 'domani', inDays: d => `tra ${d} giorni`,
+    subjTomorrow: '⏰ Scadenza domani — controlla la tua Dashboard', subjSoon: '⏰ Scadenze in arrivo su Easy Italia Hub',
+    pushTomorrow: '⏰ Scadenza domani!', deadline: 'Scadenza', deadlines: 'scadenze', coming: 'in arrivo', pushIn: 'domani',
+  },
+  si: {
+    months: ['ජන', 'පෙබ', 'මාර්', 'අප්‍රේ', 'මැයි', 'ජූනි', 'ජූලි', 'අගෝ', 'සැප්', 'ඔක්', 'නොවැ', 'දෙසැ'],
+    title: '⏰ කාලසීමා මතක් කිරීම්', intro: 'ඔබගේ Dashboard-හි සුරකින ලද මෙම කාලසීමා ආසන්න වෙමින් පවතී:',
+    open: 'ඔබගේ Dashboard විවෘත කරන්න →',
+    foot: 'ඔබ Easy Italia Hub-හි මතක් කිරීම් සමඟ කාලසීමා සුරකින ලද නිසා මෙම ඊමේලය ඔබට ලැබේ. සැමවිටම නිල මූලාශ්‍රයේ දින සහ අවශ්‍යතා පරීක්ෂා කරන්න.',
+    tomorrow: 'හෙට', inDays: d => `දින ${d}කින්`,
+    subjTomorrow: '⏰ කාලසීමාව හෙට — ඔබගේ Dashboard පරීක්ෂා කරන්න', subjSoon: '⏰ Easy Italia Hub-හි ඉදිරි කාලසීමා',
+    pushTomorrow: '⏰ කාලසීමාව හෙට!', deadline: 'කාලසීමාව', deadlines: 'කාලසීමා', coming: 'ඉදිරියේ', pushIn: 'හෙට',
+  },
+  ta: {
+    months: ['ஜன', 'பிப்', 'மார்', 'ஏப்', 'மே', 'ஜூன்', 'ஜூலை', 'ஆக', 'செப்', 'அக்', 'நவ', 'டிச'],
+    title: '⏰ காலக்கெடு நினைவூட்டல்கள்', intro: 'உங்கள் Dashboard-இல் சேமித்த இந்தக் காலக்கெடுகள் வரவிருக்கின்றன:',
+    open: 'உங்கள் Dashboard-ஐத் திறக்கவும் →',
+    foot: 'Easy Italia Hub-இல் நினைவூட்டல்களுடன் காலக்கெடுகளைச் சேமித்ததால் இந்த மின்னஞ்சல் உங்களுக்கு வந்தது. எப்போதும் அதிகாரப்பூர்வ ஆதாரத்தில் தேதிகள் மற்றும் தேவைகளைச் சரிபார்க்கவும்.',
+    tomorrow: 'நாளை', inDays: d => `${d} நாட்களில்`,
+    subjTomorrow: '⏰ காலக்கெடு நாளை — உங்கள் Dashboard-ஐப் பார்க்கவும்', subjSoon: '⏰ Easy Italia Hub-இல் வரவிருக்கும் காலக்கெடுகள்',
+    pushTomorrow: '⏰ காலக்கெடு நாளை!', deadline: 'காலக்கெடு', deadlines: 'காலக்கெடுகள்', coming: 'வரவிருக்கின்றன', pushIn: 'நாளை',
+  },
+};
+function langOf(v) { return ['it', 'en', 'si', 'ta'].includes(v) ? v : 'en'; }
+
 function ymd(daysFromNow) {
   const d = new Date(Date.now() + daysFromNow * 86400000);
   return d.toISOString().slice(0, 10);
@@ -27,33 +67,32 @@ async function sb(path) {
   return r.json();
 }
 
-async function userEmail(id) {
+async function userInfo(id) {
   const r = await fetch(`${SB_URL}/auth/v1/admin/users/${id}`, {
     headers: serviceHeaders(SB_KEY),
   });
   if (!r.ok) return null;
   const u = await r.json();
-  return u?.email || null;
+  return u && u.email ? { email: u.email, lang: langOf(u.user_metadata && u.user_metadata.lang) } : null;
 }
 
-function fmtDate(iso) {
+function fmtDate(iso, T) {
   const [y, m, d] = iso.split('-');
-  const mesi = ['gen', 'feb', 'mar', 'apr', 'mag', 'giu', 'lug', 'ago', 'set', 'ott', 'nov', 'dic'];
-  return `${+d} ${mesi[+m - 1]} ${y}`;
+  return `${+d} ${T.months[+m - 1]} ${y}`;
 }
 
-function buildHtml(rows) {
+function buildHtml(rows, T) {
   const items = rows.map((r) =>
     `<tr><td style="padding:8px 12px;border-bottom:1px solid #eee"><strong>${r.title}</strong>${r.note ? `<br/><span style="color:#777;font-size:13px">${r.note}</span>` : ''}</td>` +
-    `<td style="padding:8px 12px;border-bottom:1px solid #eee;white-space:nowrap">${fmtDate(r.date)}</td>` +
-    `<td style="padding:8px 12px;border-bottom:1px solid #eee;white-space:nowrap;color:${r.days <= 1 ? '#c0392b' : r.days <= 7 ? '#b9772a' : '#555'}">${r.days === 1 ? 'domani' : `tra ${r.days} giorni`}</td></tr>`
+    `<td style="padding:8px 12px;border-bottom:1px solid #eee;white-space:nowrap">${fmtDate(r.date, T)}</td>` +
+    `<td style="padding:8px 12px;border-bottom:1px solid #eee;white-space:nowrap;color:${r.days <= 1 ? '#c0392b' : r.days <= 7 ? '#b9772a' : '#555'}">${r.days === 1 ? T.tomorrow : T.inDays(r.days)}</td></tr>`
   ).join('');
   return `<div style="font-family:sans-serif;max-width:560px;margin:0 auto;color:#1c1a17">` +
-    `<h2 style="color:#9a7d45">⏰ Promemoria scadenze</h2>` +
-    `<p>Queste scadenze salvate nella tua Dashboard si stanno avvicinando:</p>` +
+    `<h2 style="color:#9a7d45">${T.title}</h2>` +
+    `<p>${T.intro}</p>` +
     `<table style="border-collapse:collapse;width:100%">${items}</table>` +
-    `<p style="margin-top:18px"><a href="https://easyitaliahub.it/dashboard" style="color:#9a7d45">Apri la tua Dashboard →</a></p>` +
-    `<p style="color:#999;font-size:12px;margin-top:24px">Ricevi questa email perché hai salvato scadenze su Easy Italia Hub con promemoria attivi. Verifica sempre date e requisiti sulla fonte ufficiale.</p></div>`;
+    `<p style="margin-top:18px"><a href="https://easyitaliahub.it/dashboard" style="color:#9a7d45">${T.open}</a></p>` +
+    `<p style="color:#999;font-size:12px;margin-top:24px">${T.foot}</p></div>`;
 }
 
 // Eseguito dal cron via api/email.js (GET autenticato). Vedi vercel.json.
@@ -110,13 +149,16 @@ module.exports.run = async (req, res) => {
 
     let sent = 0, pushed = 0;
     for (const [uid, list] of byUser) {
+      const info = await userInfo(uid);
+      if (!info) continue;
+      const T = D[info.lang];
       if (webpush) {
         try {
           const subs = await sb(`push_subscriptions?select=endpoint,p256dh,auth&user_id=eq.${uid}`);
           const next = list[0];
           const payload = JSON.stringify({
-            title: next.days <= 1 ? '⏰ Scadenza domani!' : `⏰ ${list.length > 1 ? list.length + ' scadenze' : 'Scadenza'} in arrivo`,
-            body: `${next.title} — ${next.days === 1 ? 'domani' : 'tra ' + next.days + ' giorni'}${list.length > 1 ? ` (+${list.length - 1})` : ''}`,
+            title: next.days <= 1 ? T.pushTomorrow : `⏰ ${list.length > 1 ? list.length + ' ' + T.deadlines : T.deadline} ${T.coming}`,
+            body: `${next.title} — ${next.days === 1 ? T.pushIn : T.inDays(next.days)}${list.length > 1 ? ` (+${list.length - 1})` : ''}`,
             url: '/dashboard', tag: 'eih-deadline',
           });
           for (const su of subs) {
@@ -134,15 +176,14 @@ module.exports.run = async (req, res) => {
           }
         } catch (e) { /* le push non devono mai bloccare le email */ }
       }
-      const email = await userEmail(uid);
-      if (!email) continue;
+      const email = info.email;
       const r = await fetch('https://api.resend.com/emails', {
         method: 'POST',
         headers: { Authorization: `Bearer ${RESEND}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({
           from: FROM, to: [email],
-          subject: list.some((x) => x.days <= 1) ? '⏰ Scadenza domani — controlla la tua Dashboard' : '⏰ Scadenze in arrivo su Easy Italia Hub',
-          html: buildHtml(list),
+          subject: list.some((x) => x.days <= 1) ? T.subjTomorrow : T.subjSoon,
+          html: buildHtml(list, T),
         }),
       });
       if (r.ok) sent++;

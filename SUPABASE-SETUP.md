@@ -232,7 +232,7 @@ Se un giorno ruoti la Secret key in Cloudflare, aggiorna il valore anche in Supa
 
 **Template email multilingua (dal 29/12/2026):** oggetti e contenuti dei 13 template Supabase Auth in inglese, italiano, singalese e tamil, con lo stile del sito. Il default è l'inglese. Ogni template usa condizionali Go su `.Data.lang` (`{{ if eq .Data.lang "it" }}...{{ else if eq .Data.lang "si" }}...{{ else if eq .Data.lang "ta" }}...{{ else }}English{{ end }}`). La lingua arriva da `user_metadata.lang`: `eih-auth.js` la salva in registrazione e magic link, e la aggiorna con `updateUser` dopo accesso, sessione o OAuth se la lingua del sito è cambiata. Limite noto: il recupero password per un utente non loggato usa l'ultima lingua salvata nel profilo (default inglese).
 
-**Email del sito multilingua (dal 29/12/2026):** conferma contatti, benvenuto registrazione, conferma e benvenuto newsletter (lingua salvata sull'iscritto), promemoria scadenze (lingua inviata dalla dashboard). Default inglese quando la lingua manca o non è valida.
+**Email del sito multilingua (dal 29/12/2026):** conferma contatti, benvenuto registrazione, conferma e benvenuto newsletter (lingua salvata sull'iscritto), promemoria scadenze (lingua inviata dalla dashboard). Default inglese quando la lingua manca o non è valida. Anche il digest settimanale della newsletter, i promemoria automatici delle scadenze e gli avvisi volo usano l'inglese come default.
 
 ---
 

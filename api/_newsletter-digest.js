@@ -79,11 +79,11 @@ const GUIDE = [
 ];
 
 function testo(lang) {
-  return TESTI[lang] || TESTI.it;
+  return TESTI[lang] || TESTI.en;
 }
 
 function langOf(sub) {
-  return ['it', 'en', 'si', 'ta'].includes(sub && sub.lang) ? sub.lang : 'it';
+  return ['it', 'en', 'si', 'ta'].includes(sub && sub.lang) ? sub.lang : 'en';
 }
 
 async function fetchLatestNews() {
@@ -188,7 +188,7 @@ module.exports = {
     try {
       const [notizie, destinatari] = await Promise.all([fetchLatestNews(), subscribers()]);
       if (dry) {
-        const esempio = destinatari[0] || { email: 'dry-run@example.invalid', name: 'Dry Run', lang: 'it' };
+        const esempio = destinatari[0] || { email: 'dry-run@example.invalid', name: 'Dry Run', lang: 'en' };
         res.statusCode = 200;
         res.setHeader('Content-Type', 'application/json');
         return res.end(JSON.stringify({
