@@ -753,7 +753,7 @@ setTimeout(function(){document.documentElement.classList.remove("eih-tr-attesa")
      notizie redazionali: mai italiano dentro una pagina in un'altra lingua. */
   function caricaNotizie(){
     var lg = LANG;
-    fetch('/api/news?lang=' + encodeURIComponent(lg))
+    fetch('/api/news?lang=' + encodeURIComponent(lg) + '&v=2')
       .then(function(r){ return r.ok ? r.json() : null; })
       .then(function(data){
         if (lg !== LANG) return;

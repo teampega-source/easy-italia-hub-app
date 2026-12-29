@@ -216,7 +216,9 @@ module.exports = async function handler(req, res) {
     var tradotti = items.length ? await traduciNotizie(items, lang, 7500 - (Date.now() - inizio)) : [];
     if (tradotti === null) {
       // Niente traduzione: meglio nessuna notizia dei feed che notizie in italiano.
+      // La risposta vuota non si mette in cache: al prossimo giro si riprova.
       console.error('[news] traduzione non riuscita lang=%s', lang);
+      res.setHeader('Cache-Control', 'no-store');
       tradotti = [];
     } else {
       cache[lang] = { t: Date.now(), items: tradotti, updated: updated };
