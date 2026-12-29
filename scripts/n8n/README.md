@@ -1,8 +1,10 @@
 # n8n Automazioni — Easy Italia Hub
 
-Workflow n8n pronti per l'importazione. **Non sono attivi in produzione**: questo
-repository non contiene un server n8n né le credenziali. Il "giro di prova" che
-si può fare qui è statico e senza segreti:
+Workflow n8n pronti per l'importazione. **n8n è opzionale e non necessario** per
+il sito: newsletter, promemoria scadenze e riepilogo voli girano già con Vercel
+e GitHub Actions. **Il server n8n non esiste** e i workflow restano pronti ma
+**non attivi**; questo repository non contiene credenziali n8n. Il "giro di
+prova" che si può fare qui è statico e senza segreti:
 
 ```bash
 node scripts/n8n/verifica-workflow.mjs
