@@ -346,8 +346,8 @@
   var AI_GEN={
     video:{it:'Video generato con l\'intelligenza artificiale',en:'Video generated with artificial intelligence',
       si:'කෘත්‍රිම බුද්ධියෙන් සාදන ලද වීඩියෝව',ta:'செயற்கை நுண்ணறிவால் உருவாக்கப்பட்ட காணொளி'},
-    immagine:{it:'Immagine generata con l\'intelligenza artificiale',en:'Image generated with artificial intelligence',
-      si:'කෘත්‍රිම බුද්ධියෙන් සාදන ලද රූපය',ta:'செயற்கை நுண்ணறிவால் உருவாக்கப்பட்ட படம்'},
+    immagine:{it:'Immagine generata con l\'AI',en:'Image generated with AI',
+      si:'AI යෙන් සාදන ලද රූපය',ta:'AI-ஆல் உருவாக்கப்பட்ட படம்'},
     voce:{it:'Voce generata con l\'intelligenza artificiale',en:'Voice generated with artificial intelligence',
       si:'කෘත්‍රිම බුද්ධියෙන් සාදන ලද හඬ',ta:'செயற்கை நுண்ணறிவால் உருவாக்கப்பட்ட குரல்'},
     testo:{it:'Testo generato con l\'intelligenza artificiale: informazioni generali, non consulenza professionale',
@@ -364,7 +364,7 @@
          com'era. Se c'e' gia', si riscrive invece di uscire. */
       if(el.__aiGenEl){ el.__aiGenEl.textContent=testi[lang]||testi.it; return; }
       var p=document.createElement('p');
-      p.className='eih-ai-gen';
+      p.className='eih-ai-gen'+(tipo==='immagine'?' is-img':'');
       p.setAttribute('data-no-tr','');   // la traduzione la fa gia' questa tabella
       p.textContent=testi[lang]||testi.it;
       el.__aiGenEl=p;

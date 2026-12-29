@@ -251,18 +251,24 @@ window.subscribeNewsletter=subscribeNewsletter;
    non carica eih.js, quindi l'etichetta se la scrive da sé, con le stesse
    quattro traduzioni della tabella AI_GEN di eih.js. */
 const AI_GEN={
-  immagine:{it:"immagine generata con l'intelligenza artificiale",en:'image generated with artificial intelligence',si:'කෘත්‍රිම බුද්ධියෙන් සාදන ලද රූපයකි',ta:'செயற்கை நுண்ணறிவால் உருவாக்கப்பட்ட படம்'},
+  immagine:{it:"immagine generata con l'AI",en:'image generated with AI',si:'AI යෙන් සාදන ලද රූපයකි',ta:'AI-ஆல் உருவாக்கப்பட்ட படம்'},
   video:{it:"video generato con l'intelligenza artificiale",en:'video generated with artificial intelligence',si:'කෘත්‍රිම බුද්ධියෙන් සාදන ලද වීඩියෝවකි',ta:'செயற்கை நுண்ணறிவால் உருவாக்கப்பட்ட காணொளி'},
   voce:{it:"voce generata con l'intelligenza artificiale",en:'voice generated with artificial intelligence',si:'කෘත්‍රිම බුද්ධියෙන් සාදන ලද හඬකි',ta:'செயற்கை நுண்ணறிவால் உருவாக்கப்பட்ட குரல்'}
 };
 function etichettaAiGen(lang){
   document.querySelectorAll('[data-ai-gen]').forEach(el=>{
-    const testi=AI_GEN[el.getAttribute('data-ai-gen')]||AI_GEN.video;
+    const tipo=el.getAttribute('data-ai-gen')||'video';
+    const testi=AI_GEN[tipo]||AI_GEN.video;
     let p=el.__aiGen;
     if(!p){
       p=el.__aiGen=document.createElement('p');
-      p.className='eih-ai-gen';p.setAttribute('data-no-tr','');
-      (el.parentNode||document.body).insertBefore(p,el.nextSibling);
+      p.className='eih-ai-gen'+(tipo==='immagine'?' is-img':'');p.setAttribute('data-no-tr','');
+      /* data-ai-dopo: l'etichetta va dopo il riquadro indicato (es. figure),
+         cioe' sotto l'immagine e non dentro. */
+      const dopo=el.getAttribute('data-ai-dopo');
+      const host=dopo&&el.closest(dopo);
+      if(host&&host.parentNode)host.parentNode.insertBefore(p,host.nextSibling);
+      else (el.parentNode||document.body).insertBefore(p,el.nextSibling);
     }
     p.textContent=testi[lang]||testi.en;
   });
