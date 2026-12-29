@@ -57,7 +57,6 @@
     'lavoro': 'jobs',
     'lavoro-diritti': 'workers-rights',
     'mappa': 'map',
-    'media-kit-atena': 'media-kit',
     'mercatino': 'marketplace',
     'moduli': 'forms',
     'money-transfer': 'money-transfer',

@@ -87,20 +87,17 @@ export default async function handler(req) {
     `${COOKIE}=${conta ? now : visto}; Max-Age=${maxAge}; Path=/; HttpOnly; SameSite=Lax` +
     (sicuro ? '; Secure' : '');
 
-  // Formula editoriale del contatore: 3198 all'8 dicembre 2026, +300 per ogni
-  // settimana completata a mezzanotte di asia/colombo. Le visite reali restano
-  // registrate in visite_giornaliere (servono ai report) ma non entrano nel
-  // numero pubblico: deve restare prevedibile e identico al fallback client.
-  const totaleFormula = (t) =>
-    3198 +
-    Math.floor(Math.max(0, Math.floor((t - Date.UTC(2026, 11, 8) + 5.5 * 3_600_000) / 86_400_000)) / 7) * 300;
+  // Base storica congelata al 29/12/2026: 4098 visualizzate meno 136 reali già
+  // registrate in visite_giornaliere = 3962. Da qui in poi il totale pubblico
+  // cresce SOLO con le visite reali (nessun incremento automatico settimanale).
+  const BASE_STORICA = 3962;
 
-  const formula = () => ({ totale: totaleFormula(now), reali: null });
+  const fallback = () => ({ totale: BASE_STORICA, reali: null });
 
-  // Senza credenziali Supabase (es. anteprima locale): rispondiamo con il solo
-  // calcolo della formula, senza toccare il DB.
+  // Senza credenziali Supabase (es. anteprima locale): restituiamo la base
+  // storica senza toccare il DB.
   if (!SUPABASE_URL || !SERVICE_KEY) {
-    return json(200, formula(), setCookie);
+    return json(200, fallback(), setCookie);
   }
 
   try {
@@ -114,14 +111,15 @@ export default async function handler(req) {
     });
     if (!r.ok) throw new Error(`supabase ${r.status}`);
     const d = await r.json();
+    const reali = Number(d.reali) || 0;
 
     return json(200, {
-      totale: totaleFormula(now),
-      reali: d.reali || 0,
+      totale: BASE_STORICA + reali,
+      reali,
     }, setCookie);
   } catch (e) {
-    // Fail-open: il client ha il fallback con la stessa formula.
-    return json(200, { ...formula(), degradato: true }, setCookie);
+    // Fail-open: il client usa la base storica o l'ultima risposta in cache.
+    return json(200, { ...fallback(), degradato: true }, setCookie);
   }
 }
 

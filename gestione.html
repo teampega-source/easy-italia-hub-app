@@ -338,13 +338,15 @@ loaders.panoramica = async () => {
       return error ? null : (count || 0);
     } catch (e) { return null; }
   };
+  const BASE_STORICA = 3962;
   let visite = null, visiteOggi = null, ultime = [];
   try {
     const r = await sb.from('visite_giornaliere').select('giorno,reali').order('giorno', { ascending: false }).limit(60);
     if (!r.error && r.data) {
       visite = r.data.reduce((s, x) => s + (x.reali || 0), 0);
       ultime = r.data;
-      const oggi = new Date().toISOString().slice(0, 10);
+      // Allineato al fuso Asia/Colombo usato da visite_giornaliere.giorno
+      const oggi = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Colombo' }).format(new Date());
       const row = r.data.find(x => x.giorno === oggi);
       visiteOggi = row ? row.reali : 0;
     }
@@ -352,7 +354,7 @@ loaders.panoramica = async () => {
   const [profili, newTot, newConf, jobsPub, jobsTot, adsPub, adsTot, postPub, risposte, news, voli] = await Promise.all([
     cnt('profiles'),
     cnt('newsletter_subscribers'),
-    cnt('newsletter_subscribers', q => q.is('unsubscribed_at', null)),
+    cnt('newsletter_subscribers', q => q.eq('confirmed', true).is('unsubscribed_at', null)),
     cnt('jobs', q => q.eq('status', 'published')),
     cnt('jobs'),
     cnt('marketplace_ads', q => q.eq('status', 'published')),
@@ -375,7 +377,7 @@ loaders.panoramica = async () => {
   }
   $('#content').innerHTML =
     '<div class="cards">' +
-      card('Visite totali', n(visite), visiteOggi != null ? 'oggi: ' + n(visiteOggi) : '') +
+      card('Visite reali', n(visite), (visiteOggi != null ? 'oggi: ' + n(visiteOggi) : '') + (visite != null ? ' · pubblico: ' + n(BASE_STORICA + visite) : '')) +
       card('Profili', n(profili), 'utenti registrati sul sito') +
       card('Newsletter', n(newTot), newConf == null ? '' : n(newConf) + ' attivi') +
       card('Lavoro', n(jobsPub), jobsTot != null ? n(jobsTot) + ' totali in bacheca' : '') +

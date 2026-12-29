@@ -31,7 +31,7 @@
     },
     {
       "source": "/en/subscriptions",
-      "destination": "/abbonamenti",
+      "destination": "/",
       "permanent": true
     },
     {
@@ -202,11 +202,6 @@
     {
       "source": "/en/map",
       "destination": "/mappa",
-      "permanent": true
-    },
-    {
-      "source": "/en/media-kit",
-      "destination": "/media-kit-atena",
       "permanent": true
     },
     {
@@ -630,16 +625,6 @@
       "permanent": true
     },
     {
-      "source": "/it/media-kit",
-      "destination": "/it/media-kit-atena",
-      "permanent": true
-    },
-    {
-      "source": "/(si|ta)/media-kit-atena",
-      "destination": "/$1/media-kit",
-      "permanent": true
-    },
-    {
       "source": "/it/marketplace",
       "destination": "/it/mercatino",
       "permanent": true
@@ -938,10 +923,6 @@
     {
       "source": "/(si|ta)/map",
       "destination": "/mappa"
-    },
-    {
-      "source": "/(si|ta)/media-kit",
-      "destination": "/media-kit-atena"
     },
     {
       "source": "/(si|ta)/marketplace",
