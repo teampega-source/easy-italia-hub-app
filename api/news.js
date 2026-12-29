@@ -27,6 +27,7 @@ const cache = Object.create(null);   // lang -> { t, items }
 const MODELLI = [
   process.env.GEMINI_MODEL,
   'gemini-2.5-flash',
+  'gemini-2.5-flash-lite',
   'gemini-2.0-flash',
   'gemini-2.0-flash-lite',
   'gemini-1.5-flash',
@@ -150,13 +151,17 @@ async function traduciNotizie(items, lang, budgetMs) {
       var cand = data && data.candidates && data.candidates[0];
       var testo = ((cand && cand.content && cand.content.parts) || [])
         .map(function (p) { return p.text || ''; }).join('');
-      var out;
-      try {
-        out = JSON.parse(testo.replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/, '').trim());
-      } catch (e) {
-        return null;
+      var out = null;
+      if (testo) {
+        var pulito = testo.replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/, '').trim();
+        try { out = JSON.parse(pulito); } catch (e) {}
+        if (!out) {
+          var a = pulito.indexOf('{'), z = pulito.lastIndexOf('}');
+          if (a !== -1 && z > a) { try { out = JSON.parse(pulito.slice(a, z + 1)); } catch (e2) {} }
+        }
       }
-      if (!out || !Array.isArray(out.items)) return null;
+      // risposta vuota o non valida (es. troncata): si prova il modello dopo
+      if (!out || !Array.isArray(out.items)) continue;
       var mappa = Object.create(null);
       out.items.forEach(function (v) {
         if (v && typeof v.i === 'number' && typeof v.t === 'string' && typeof v.d === 'string' &&
