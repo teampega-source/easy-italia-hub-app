@@ -107,7 +107,7 @@ setTimeout(function(){document.documentElement.classList.remove("eih-tr-attesa")
 
     <!-- ░░ LISTA NEWS (popolata via JS) ░░ -->
     <div class="news-list reveal" id="news-list" aria-live="polite"></div>
-    <p class="news-empty muted" id="news-empty" hidden></p>
+    <p class="news-empty muted" id="news-empty" hidden data-no-tr></p>
 
     <!-- ░░ AVVISI DEL CONSOLATO ░░ -->
     <section class="cons reveal" aria-labelledby="cons-h" id="cons" hidden>
@@ -253,6 +253,15 @@ setTimeout(function(){document.documentElement.classList.remove("eih-tr-attesa")
   var reduce = false;
   try { reduce = matchMedia('(prefers-reduced-motion:reduce)').matches; } catch(e){}
 
+  // ── Lingua della pagina: ogni testo delle notizie segue la lingua del sito ──
+  var LANG = (function(){
+    try {
+      var m = location.pathname.match(/^\/(it|en|si|ta)(\/|$)/);
+      var lg = m ? m[1] : (localStorage.getItem('eih-lang') || window.EIH_LANG || 'en');
+      return /^(it|en|si|ta)$/.test(lg) ? lg : 'en';
+    } catch(e){ return 'en'; }
+  })();
+
   // ── Category labels ──
   var CAT = {
     leggi:       'Leggi e decreti',
@@ -261,6 +270,57 @@ setTimeout(function(){document.documentElement.classList.remove("eih-tr-attesa")
     lavoro:      'Lavoro',
     casa:        'Casa'
   };
+
+  /* Testi dell'interfaccia delle notizie nelle quattro lingue. */
+  var UI = {
+    it:{ fonte:'Fonte ufficiale:', dettagli:'Dettagli: ',
+      salva:'Salva per dopo', rimuovi:'Rimuovi dai salvati',
+      vuotoSalvati:'Non hai ancora salvato nessuna news in questa categoria. Tocca 🏷️ su un articolo per salvarlo.',
+      vuoto:'Nessuna news in questa categoria al momento.',
+      cat:{leggi:'Leggi e decreti',scadenze:'Scadenze',opportunita:'Opportunità',lavoro:'Lavoro',casa:'Casa'} },
+    en:{ fonte:'Official source:', dettagli:'Details: ',
+      salva:'Save for later', rimuovi:'Remove from saved',
+      vuotoSalvati:'You have not saved any news in this category yet. Tap 🏷️ on an article to save it.',
+      vuoto:'No news in this category yet.',
+      cat:{leggi:'Laws and decrees',scadenze:'Deadlines',opportunita:'Opportunities',lavoro:'Work',casa:'Housing'} },
+    si:{ fonte:'නිල මූලාශ්‍රය:', dettagli:'විස්තර: ',
+      salva:'පසුව කියවීමට සුරකින්න', rimuovi:'සුරැකි ඒවායින් ඉවත් කරන්න',
+      vuotoSalvati:'ඔබ තවම මෙම කාණ්ඩයේ පුවත් සුරකා නැත. සුරැකීමට ලිපියක 🏷️ ඔබන්න.',
+      vuoto:'මෙම කාණ්ඩයේ දැනට පුවත් නැත.',
+      cat:{leggi:'නීති සහ නියෝග',scadenze:'කල් ඉකුත්වීම්',opportunita:'අවස්ථා',lavoro:'රැකියා',casa:'නිවාස'} },
+    ta:{ fonte:'அதிகாரப்பூர்வ மூலம்:', dettagli:'விவரங்கள்: ',
+      salva:'பின்னர் படிக்க சேமி', rimuovi:'சேமித்தவற்றிலிருந்து அகற்று',
+      vuotoSalvati:'இந்தப் பிரிவில் நீங்கள் இன்னும் செய்திகளைச் சேமிக்கவில்லை. சேமிக்க ஒரு கட்டுரையில் 🏷️ ஐ அழுத்தவும்.',
+      vuoto:'இந்தப் பிரிவில் தற்போது செய்திகள் இல்லை.',
+      cat:{leggi:'சட்டங்களும் ஆணைகளும்',scadenze:'காலக்கெடுக்கள்',opportunita:'வாய்ப்புகள்',lavoro:'வேலை',casa:'வீடு'} }
+  };
+  function ui(){ return UI[LANG] || UI.en; }
+
+  /* Dizionario per impronta della pagina (assets/i18n/news.<lingua>.json):
+     i testi redazionali in italiano si traducono qui, cosi' ogni notizia
+     compare subito nella lingua del sito. */
+  var TR = null;
+  function impronta(t){
+    var s = String(t).replace(/\s+/g, ' ').trim();
+    var h = 0x811c9dc5;
+    for (var i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = (h + ((h << 1) + (h << 4) + (h << 7) + (h << 8) + (h << 24))) >>> 0;
+    }
+    return ('0000000' + h.toString(16)).slice(-8);
+  }
+  function tr(s){
+    if (!TR || !s) return s;
+    var t = TR[impronta(s)];
+    return (t === undefined || t === null) ? s : t;
+  }
+  function caricaDizionario(lg){
+    if (lg === 'it') { TR = null; return Promise.resolve(); }
+    return fetch('/assets/i18n/news.' + lg + '.json', { cache: 'force-cache' })
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(d){ if (d) { delete d._meta; TR = d; } })
+      .catch(function(){});
+  }
 
   // ── REAL news items. Specifics are framed with "verifica sulla fonte ufficiale".
   //    Every source is a real, official domain. No invented URLs. ──
@@ -409,6 +469,9 @@ setTimeout(function(){document.documentElement.classList.remove("eih-tr-attesa")
     }
   ];
 
+  // Le notizie redazionali restano sempre: i feed si aggiungono in cima.
+  var EDITORIALI = ITEMS.slice();
+
   // ── State ──
   var state = { filter:'all', savedOnly:false, saved:loadSaved() };
   try{var qc=new URLSearchParams(location.search).get('cat');var qtab=qc&&document.querySelector('.ftab[data-filter="'+qc+'"]');
@@ -428,19 +491,13 @@ setTimeout(function(){document.documentElement.classList.remove("eih-tr-attesa")
 
   /* Il conteggio dei giorni cambia ogni giorno: si scrive nella lingua scelta
      dal codice, un dizionario per impronta scadrebbe da solo. */
-  var NW = (function(){
-    var lg; try {
-      var m = location.pathname.match(/^\/(it|en|si|ta)(\/|$)/);
-      lg = m ? m[1] : (localStorage.getItem('eih-lang') || window.EIH_LANG || 'en');
-    } catch(e){ lg = 'en'; }
-    var T = {
-      it:{scaduta:'scaduta',oggi:'scade oggi',uno:'manca 1 giorno',molti:'mancano {n} giorni',loc:'it'},
-      en:{scaduta:'expired',oggi:'due today',uno:'1 day left',molti:'{n} days left',loc:'en'},
-      si:{scaduta:'කල් ඉකුත්',oggi:'අද අවසන්',uno:'දිනක් ඉතිරියි',molti:'දින {n}ක් ඉතිරියි',loc:'si'},
-      ta:{scaduta:'காலாவதி',oggi:'இன்று கடைசி',uno:'1 நாள் உள்ளது',molti:'{n} நாட்கள் உள்ளன',loc:'ta'}
-    };
-    return T[lg] || T.it;
-  })();
+  var NW_T = {
+    it:{scaduta:'scaduta',oggi:'scade oggi',uno:'manca 1 giorno',molti:'mancano {n} giorni'},
+    en:{scaduta:'expired',oggi:'due today',uno:'1 day left',molti:'{n} days left'},
+    si:{scaduta:'කල් ඉකුත්',oggi:'අද අවසන්',uno:'දිනක් ඉතිරියි',molti:'දින {n}ක් ඉතිරියි'},
+    ta:{scaduta:'காலாவதி',oggi:'இன்று கடைசி',uno:'1 நாள் உள்ளது',molti:'{n} நாட்கள் உள்ளன'}
+  };
+  function nw(){ return NW_T[LANG] || NW_T.en; }
 
   // Etichetta "mancano N giorni" sulle voci con una data limite reale.
   function dueBadge(due){
@@ -448,20 +505,29 @@ setTimeout(function(){document.documentElement.classList.remove("eih-tr-attesa")
     var d = Date.parse(due + 'T23:59:59');
     if(isNaN(d)) return '';
     var days = Math.ceil((d - Date.now()) / 86400000);
-    if(days < 0) return '<span class="ndue past">'+NW.scaduta+'</span>';
-    if(days === 0) return '<span class="ndue soon">'+NW.oggi+'</span>';
-    var txt = days === 1 ? NW.uno : NW.molti.replace('{n}', days);
+    var W = nw();
+    if(days < 0) return '<span class="ndue past">'+W.scaduta+'</span>';
+    if(days === 0) return '<span class="ndue soon">'+W.oggi+'</span>';
+    var txt = days === 1 ? W.uno : W.molti.replace('{n}', days);
     return '<span class="ndue' + (days <= 30 ? ' soon' : '') + '">' + txt + '</span>';
   }
 
   function fmtDate(iso){
+    var ita;
     try {
-      var d = new Date(iso + 'T00:00:00');
-      // Resta in italiano: le date degli articoli sono poche e fisse, le
-      // traduce il dizionario di pagina. toLocaleDateString con si-LK/ta-IN
-      // non e' supportato ovunque e ripiegava sull'inglese.
-      return d.toLocaleDateString('it-IT', {day:'numeric', month:'long', year:'numeric'});
+      ita = new Date(iso + 'T00:00:00').toLocaleDateString('it-IT', {day:'numeric', month:'long', year:'numeric'});
     } catch(e){ return iso; }
+    if(LANG === 'it') return ita;
+    // Prima il dizionario della pagina (date delle notizie redazionali),
+    // poi la lingua del browser per quelle in arrivo dai feed.
+    var t = tr(ita);
+    if(t !== ita) return t;
+    try {
+      var loc = { en:'en-GB', si:'si-LK', ta:'ta-IN' }[LANG];
+      var d = new Date(iso + 'T00:00:00');
+      var out = d.toLocaleDateString(loc, {day:'numeric', month:'long', year:'numeric'});
+      return out || ita;
+    } catch(e){ return ita; }
   }
 
   function esc(s){
@@ -479,33 +545,36 @@ setTimeout(function(){document.documentElement.classList.remove("eih-tr-attesa")
   function render(){
     if(!listEl) return;
     var html = '';
+    var U = ui();
     for(var i=0;i<ITEMS.length;i++){
       var it = ITEMS[i];
       var saved = isSaved(it.id);
+      var titolo = tr(it.title), sommario = tr(it.summary), corpo = tr(it.body);
+      var avviso = tr('⚠️ '+it.verify);
       html +=
-        '<article class="nitem'+(saved?' is-saved':'')+'" data-id="'+esc(it.id)+'" data-category="'+esc(it.cat)+'">'+
+        '<article class="nitem'+(saved?' is-saved':'')+'" data-id="'+esc(it.id)+'" data-category="'+esc(it.cat)+'"'+(LANG!=='it'?' data-no-tr':'')+'>'+
           '<div class="nitem-head">'+
             '<button class="nitem-main" type="button" aria-expanded="false" aria-controls="body-'+esc(it.id)+'">'+
               '<div class="nitem-meta">'+
-                '<span class="ntag '+esc(it.cat)+'">'+esc(CAT[it.cat]||it.cat)+'</span>'+
+                '<span class="ntag '+esc(it.cat)+'">'+esc((U.cat&&U.cat[it.cat])||CAT[it.cat]||it.cat)+'</span>'+
                 '<span class="ndate">'+esc(fmtDate(it.date))+'</span>'+
                 dueBadge(it.due)+
               '</div>'+
-              '<h3 class="nitem-title">'+esc(it.title)+'</h3>'+
-              '<p class="nitem-summary">'+esc(it.summary)+'</p>'+
+              '<h3 class="nitem-title">'+esc(titolo)+'</h3>'+
+              '<p class="nitem-summary">'+esc(sommario)+'</p>'+
             '</button>'+
             '<div class="nitem-actions">'+
               '<button class="nbtn bookmark" type="button" aria-pressed="'+(saved?'true':'false')+'" '+
-                'aria-label="'+(saved?'Rimuovi dai salvati':'Salva per dopo')+'" title="'+(saved?'Rimuovi dai salvati':'Salva per dopo')+'">'+(saved?'🔖':'🏷️')+'</button>'+
+                'aria-label="'+(saved?U.rimuovi:U.salva)+'" title="'+(saved?U.rimuovi:U.salva)+'">'+(saved?'🔖':'🏷️')+'</button>'+
               '<button class="nbtn toggle" type="button" tabindex="-1" aria-hidden="true"><span class="chev">▾</span></button>'+
             '</div>'+
           '</div>'+
-          '<div class="nitem-body" id="body-'+esc(it.id)+'" role="region" aria-label="Dettagli: '+esc(it.title)+'">'+
+          '<div class="nitem-body" id="body-'+esc(it.id)+'" role="region" aria-label="'+esc(U.dettagli+titolo)+'">'+
             '<div class="nitem-body-inner">'+
-              '<p>'+esc(it.body)+'</p>'+
-              '<p class="nitem-verify">⚠️ '+esc(it.verify)+'</p>'+
+              '<p>'+esc(corpo)+'</p>'+
+              '<p class="nitem-verify">'+esc(avviso)+'</p>'+
               '<div class="nitem-source">'+
-                '<span class="src-label">Fonte ufficiale:</span> '+
+                '<span class="src-label">'+esc(U.fonte)+'</span> '+
                 '<a class="inline" href="'+esc(it.src.url)+'" target="_blank" rel="noopener" data-no-tr>'+esc(it.src.label)+' ↗</a>'+
               '</div>'+
             '</div>'+
@@ -533,9 +602,7 @@ setTimeout(function(){document.documentElement.classList.remove("eih-tr-attesa")
     if(emptyEl){
       if(visible === 0){
         emptyEl.hidden = false;
-        emptyEl.textContent = state.savedOnly
-          ? 'Non hai ancora salvato nessuna news in questa categoria. Tocca 🏷️ su un articolo per salvarlo.'
-          : 'Nessuna news in questa categoria al momento.';
+        emptyEl.textContent = state.savedOnly ? ui().vuotoSalvati : ui().vuoto;
       } else {
         emptyEl.hidden = true;
       }
@@ -584,8 +651,8 @@ setTimeout(function(){document.documentElement.classList.remove("eih-tr-attesa")
         persistSaved();
         bm.setAttribute('aria-pressed', nowSaved ? 'true' : 'false');
         bm.textContent = nowSaved ? '🔖' : '🏷️';
-        bm.setAttribute('aria-label', nowSaved ? 'Rimuovi dai salvati' : 'Salva per dopo');
-        bm.setAttribute('title', nowSaved ? 'Rimuovi dai salvati' : 'Salva per dopo');
+        bm.setAttribute('aria-label', nowSaved ? ui().rimuovi : ui().salva);
+        bm.setAttribute('title', nowSaved ? ui().rimuovi : ui().salva);
         artB.classList.toggle('is-saved', nowSaved);
         updateSavedUI();
         if(state.savedOnly) applyFilter();
@@ -680,13 +747,36 @@ setTimeout(function(){document.documentElement.classList.remove("eih-tr-attesa")
 
   // ── Init ──
   updateSavedUI();
-  fetch('/api/news').then(function(r){return r.ok?r.json():null;}).then(function(data){
-    if(data&&Array.isArray(data.items)&&data.items.length){
-      var liveIds=data.items.map(function(i){return i.id;});
-      ITEMS=data.items.concat(ITEMS.filter(function(i){return liveIds.indexOf(i.id)===-1;}));
-    }
-    render();
-  }).catch(function(){render();});
+  /* Le notizie dei feed ufficiali arrivano dal server gia' nella lingua del
+     sito (?lang=...). I testi redazionali in italiano si traducono con il
+     dizionario della pagina. Se il server non traduce, restano solo le
+     notizie redazionali: mai italiano dentro una pagina in un'altra lingua. */
+  function caricaNotizie(){
+    var lg = LANG;
+    fetch('/api/news?lang=' + encodeURIComponent(lg))
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(data){
+        if (lg !== LANG) return;
+        var base = EDITORIALI.slice();
+        if (data && Array.isArray(data.items) && data.items.length && (data.lang || 'it') === lg) {
+          var liveIds = data.items.map(function(i){ return i.id; });
+          ITEMS = data.items.concat(base.filter(function(i){ return liveIds.indexOf(i.id) === -1; }));
+        } else {
+          ITEMS = base;
+        }
+        render();
+      })
+      .catch(function(){ if (lg === LANG) { ITEMS = EDITORIALI.slice(); render(); } });
+  }
+  function avviaLingua(lg){
+    LANG = /^(it|en|si|ta)$/.test(lg) ? lg : 'en';
+    caricaDizionario(LANG).then(caricaNotizie);
+  }
+  window.addEventListener('eihLangChanged', function(e){
+    var lg = e && e.detail && e.detail.lingua;
+    if (lg && lg !== LANG) avviaLingua(lg);
+  });
+  avviaLingua(LANG);
 })();
 </script>
 <script src="assets/eih-avvisi-consolato.js"></script>
