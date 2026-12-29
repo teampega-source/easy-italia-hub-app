@@ -1,8 +1,8 @@
 name: tmp-pub-template-emails
 on:
   push:
-    paths:
-      - '.github/tmp-pub/GO'
+    branches: [main]
+    paths: ['.github/tmp-pub/GO']
 permissions:
   contents: write
 jobs:
@@ -11,31 +11,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - name: Applica patch
+      - name: Apply patch and cleanup
         run: |
-          set -euo pipefail
-          test -f .github/tmp-pub/GO
-          cat .github/tmp-pub/patch1.b64 .github/tmp-pub/patch2.b64 .github/tmp-pub/patch3.b64 .github/tmp-pub/patch4.b64 | base64 -d | xz -d > /tmp/p.patch
-          git apply /tmp/p.patch
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          set -e
+          if [ ! -f .github/tmp-pub/GO ]; then echo 'nothing to do'; exit 0; fi
+          cat .github/tmp-pub/patch1.b64 .github/tmp-pub/patch2.b64 .github/tmp-pub/patch3.b64 .github/tmp-pub/patch4.b64 | base64 -d | xz -d > /tmp/eih.patch
+          git apply --whitespace=nowarn /tmp/eih.patch
+          git config user.name 'github_inclip-kisser'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -A
-          git commit -m "Salva i template email Supabase Auth in 4 lingue" -m "Aggiunge i sorgenti dei 13 template (it, en, si, ta), lo script di build/verifica e la documentazione.
-
-🤖 Generated with Freebuff
-Co-Authored-By: Freebuff <noreply@freebuff.com>"
+          git commit -m 'Salva i template email Supabase Auth in 4 lingue' -m 'Aggiunge i sorgenti dei 13 template (it, en, si, ta), lo script di build/verifica e la documentazione.' -m '🤖 Generated with Freebuff' -m 'Co-Authored-By: Freebuff <noreply@freebuff.com>'
           git push
-      - name: Rimuovi file temporanei
-        if: always()
-        run: |
-          set -euo pipefail
-          git fetch origin main
-          git checkout -B main origin/main
-          rm -rf .github/tmp-pub .github/workflows/tmp-pub-template-emails.yml
-          git add -A
-          if ! git diff --cached --quiet; then
-            git commit -m "Rimuove file temporanei pubblicazione"
-            git push
-          fi
+          git rm -r .github/tmp-pub .github/workflows/tmp-pub-template-emails.yml
+          git commit -m 'Rimuove file temporanei pubblicazione' -m '🤖 Generated with Freebuff' -m 'Co-Authored-By: Freebuff <noreply@freebuff.com>'
+          git push
