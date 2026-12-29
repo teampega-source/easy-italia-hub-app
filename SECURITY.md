@@ -132,11 +132,23 @@ nuova password riuscito) e accesso con password. Nota: Resend rifiuta i domini
 finti come `example.com`; per i test usare un indirizzo reale o
 `delivered@resend.dev`.
 
-`verifyTurnstile` (`api/_security.js`) copre newsletter e contatti e resta
-permissivo finché non imposti `TURNSTILE_REQUIRED=1`. **Attenzione:** attivalo
-solo dopo aver montato il widget anche su quei moduli, altrimenti newsletter e
-contatti vengono rifiutati. C'è anche un honeypot (`website`) su newsletter e
-contatti.
+**Template email in italiano (dal 29/12/2026):** oggetti e contenuti delle
+email di Supabase Auth (conferma account, link di accesso, recupero password,
+invito, cambio email, codice di verifica e notifiche) sono in italiano e con
+lo stile del sito. Provati con email reali: conferma account e recupero
+password consegnate con testo italiano.
+
+**Turnstile su newsletter, contatti e promemoria (attivo dal 29/12/2026):**
+`assets/eih-turnstile.js` è caricato su home, news, calendario, contatti,
+professionisti, dashboard, mercatino, forum e lavoro. Al primo invio mostra il
+widget in basso a destra e aggiunge `turnstileToken` alle POST verso
+`/api/newsletter` e `/api/email` (tranne `type=signup`, già protetto da
+Turnstile su Supabase Auth). Su Vercel sono impostati `TURNSTILE_REQUIRED=1` e
+`TURNSTILE_SECRET_KEY`. `verifyTurnstile` (`api/_security.js`) verifica il
+token con Cloudflare. Prove: senza token newsletter, contatti e promemoria
+rispondono 400 (`Verifica anti-bot non riuscita`); l'iscrizione newsletter dal
+browser con token vero risponde 200. C'è anche un honeypot (`website`) su
+newsletter e contatti.
 
 ### 11. Query parametrizzate
 Non c'è SQL concatenato: si usa PostgREST con `encodeURIComponent` e query

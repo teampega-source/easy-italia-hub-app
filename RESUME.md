@@ -59,7 +59,8 @@ conto l'effetto sul posizionamento delle ricerche italiane.
 ### Funziona (verificato live)
 - **Chat AI** — Gemini + RAG (`api/chat.js`, `api/_knowledge.js`), fallback modelli, rate-limit, hardening.
 - **Supabase** — progetto `zgreknijkisqfrfattgn` ACTIVE_HEALTHY (Postgres 17, eu-central-1) dal 27/12/2026: 22 tabelle tutte con RLS, bucket `documents` privato, migrazioni 001-015 (allineamento bacheca lavoro, forum e risposte). Chiavi nelle variabili Vercel. **Tabelle a 0 righe: nessun utente reale ancora.**
-- **Email** — Resend LIVE (`api/email.js`, `api/newsletter.js` → wasapeiris@gmail.com). SMTP Resend attivo anche in Supabase Auth (porta 587, mittente `info@easyitaliahub.it`, 30/ora): registrazione, link via email e recupero password verificati il 28/12/2026 con Turnstile attivo.
+- **Email** — Resend LIVE (`api/email.js`, `api/newsletter.js` → wasapeiris@gmail.com). SMTP Resend attivo anche in Supabase Auth (porta 587, mittente `info@easyitaliahub.it`, 30/ora): registrazione, link via email e recupero password verificati il 28/12/2026 con Turnstile attivo. Template email di Supabase in italiano dal 29/12/2026.
+- **Turnstile** — attivo su Supabase Auth (dal 28/12/2026) e su newsletter, contatti e promemoria (`assets/eih-turnstile.js`, `TURNSTILE_REQUIRED=1` su Vercel dal 29/12/2026).
 - **Sito** — 59 pagine, i18n IT/EN/SI/TA tradotto per intero (audit a zero), PWA, dark mode, command palette, SEO/OG dinamici (`/api/og`), security headers, cron `/api/flight-digest` (lun 07:00).
 - **GA4** — attivo con ID reale `G-13TEJWCKZZ` in `eih.js` (decisione: si tiene).
 - **Email invio dal dominio** — Resend verificato via DNS: DKIM `resend._domainkey` + SPF/MX su `send.easyitaliahub.it` attivi; invio da `notifiche@easyitaliahub.it`. (Ricezione `info@` ecc. non configurata: nessun MX sul root, NS su IONOS — serve solo se si vuole ricevere posta sul dominio.)

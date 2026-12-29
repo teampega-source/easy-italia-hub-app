@@ -213,7 +213,8 @@ Stato al 28/12/2026:
   - registrazione e accesso con password: `/registrati`, finestra della home, finestre delle altre pagine;
   - link di accesso via email (stessa pagina e finestre);
   - recupero password: `/reimposta-password` e finestra del sito;
-  - area riservata `/gestione`.
+  - area riservata `/gestione`;
+  - newsletter, contatti e promemoria: widget in basso a destra al primo invio (`assets/eih-turnstile.js`), obbligatorio lato server (`TURNSTILE_REQUIRED=1`).
 - **Token:** il browser invia il token (`captchaToken`) a Supabase Auth a ogni richiesta. Se manca, il modulo chiede di completare la verifica. Dopo un errore il widget si azzera.
 - La CSP permette già `challenges.cloudflare.com` (script, connect e frame).
 
@@ -227,7 +228,9 @@ Se un giorno ruoti la Secret key in Cloudflare, aggiorna il valore anche in Supa
 
 **Email (SMTP Resend attivo dal 28/12/2026):** in Supabase, host `smtp.resend.com`, porta 587, utente `resend`, password = `RESEND_API_KEY` (secret del progetto), mittente `Easy Italia Hub <info@easyitaliahub.it>`, limite 30 email/ora. Prove fatte con Turnstile attivo: registrazione con email di conferma consegnata e link valido; link di accesso via email consegnato e accesso riuscito; recupero password con email consegnata, nuova password salvata e accesso riuscito; accesso con password riuscito. Nota: Resend rifiuta i domini finti come `example.com`; per i test usare un indirizzo reale o `delivered@resend.dev`. Se un giorno ruoti `RESEND_API_KEY`, aggiorna anche la password SMTP in Supabase.
 
-Nota: `api/_security.js` (`verifyTurnstile`) copre newsletter e contatti solo quando imposti `TURNSTILE_REQUIRED=1`. Non attivarlo finché quei moduli non montano il widget.
+**Turnstile su newsletter, contatti e promemoria (attivo dal 29/12/2026):** su Vercel `TURNSTILE_REQUIRED=1` e `TURNSTILE_SECRET_KEY` (secret). Il widget è caricato da `assets/eih-turnstile.js` su home, news, calendario, contatti, professionisti, dashboard, mercatino, forum e lavoro. Senza token le API rispondono 400; l'iscrizione newsletter dal browser con token vero risponde 200. `type=signup` su `/api/email` non chiede un secondo token: la registrazione è già protetta da Turnstile su Supabase Auth.
+
+**Template email in italiano (dal 29/12/2026):** oggetti e contenuti delle email di Supabase Auth tradotti in italiano e con lo stile del sito. Provati con email reali: conferma account e recupero password consegnate in italiano.
 
 ---
 
