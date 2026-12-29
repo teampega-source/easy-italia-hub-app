@@ -1,0 +1,27 @@
+name: tmp-pub-news
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/tmp-pub-news.yml']
+permissions:
+  contents: write
+jobs:
+  apply:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Applica modifiche
+        run: |
+          set -e
+          curl -fsSL --retry 3 -o /tmp/eih-news.zip 'https://zgreknijkisqfrfattgn.supabase.co/storage/v1/object/public/tmp-pub-news/eih-news.zip'
+          echo "d0661ca035a44db6566a735c8e8d1bd684075d2427649059aecc8aa0acfc5681  /tmp/eih-news.zip" | sha256sum -c -
+          unzip -o /tmp/eih-news.zip -d .
+          git config user.name 'github_inclip-kisser'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git commit -m 'Toglie il badge data e rende le notizie multilingua' -m 'Rimuove la notifica data sotto i titoli in tutte le pagine. Nella pagina news ogni notizia segue la lingua del sito: testi redazionali tradotti dal dizionario, notizie dei feed tradotte dal server, date e interfaccia localizzate. Aggiorna la cache del service worker.' -m '🤖 Generated with Freebuff' -m 'Co-Authored-By: Freebuff <noreply@freebuff.com>'
+          git push
+          git rm .github/workflows/tmp-pub-news.yml
+          git commit -m 'Rimuove file temporanei pubblicazione' -m '🤖 Generated with Freebuff' -m 'Co-Authored-By: Freebuff <noreply@freebuff.com>'
+          git push
