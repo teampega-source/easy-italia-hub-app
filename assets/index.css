@@ -1664,6 +1664,7 @@ html[data-theme="dark"] .sm-strato.on{opacity:.16}
 /* Logo SLD (Sri Lanka Directory): targhetta bianca come le altre, il rosso
    del marchio resta leggibile anche di notte. */
 .pt-logo img.pt-sld{height:34px}
+.pt-logo img.pt-tourist{height:38px}
 /* Seconda fila: qui non ci sono partner, ci sono servizi che si cercano da noi.
    Targhette piu' piccole e etichetta diversa: la differenza fra "lavora con noi"
    e "lo trovi qui" deve vedersi, non solo leggersi. */
