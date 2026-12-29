@@ -1,0 +1,23 @@
+name: tmp-pub-ts1
+on:
+  push:
+    paths:
+      - '.github/tmp-pub/GO'
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Applica modifica e pulisci
+        run: |
+          set -e
+          git config user.name "Freebuff"
+          git config user.email "noreply@freebuff.com"
+          base64 -d .github/tmp-pub/patch.b64 | gunzip | git apply --whitespace=nowarn
+          rm -rf .github/tmp-pub .github/workflows/tmp-pub-ts1.yml
+          git add -A
+          git commit -m "Turnstile su newsletter, contatti e promemoria; errore reset password" -m "Aggiunge il widget Turnstile ai moduli pubblici, invia il token alle API, rende Turnstile obbligatorio lato server e mostra l'errore giusto in /reimposta-password." -m "🤖 Generated with Freebuff
+          Co-Authored-By: Freebuff <noreply@freebuff.com>"
+          git push
