@@ -47,6 +47,8 @@
   /* 4) Card hover arrow badge */ .card-img::after{font-size:0.8125rem}
   .problem-eyebrow{font-size:0.8125rem}
   .sol-eyebrow{font-size:0.8125rem}
+  /* Etichetta art. 50 Reg. UE 2024/1689 sotto la foto */ .ct-foto .eih-ai-gen{font-size:0.8125rem}
+  .eih-hero-photo .eih-ai-gen{font-size:0.8125rem}
   .ct-av-more{font-size:0.8125rem}
   .ct-cities span{font-size:0.8125rem}
   .ct-milestone-top{font-size:0.8125rem}

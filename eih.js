@@ -331,12 +331,14 @@
 
      L'articolo 50 del Regolamento (UE) 2024/1689 chiede che un contenuto
      sintetico che sembra reale sia dichiarato tale a chi lo guarda.
-     Le immagini del sito hanno la dicitura nel piè di pagina; qui basta
-     marcare video, voci e testo e l'etichetta compare da sola, nella lingua
+     Le fotografie realistiche di persone o luoghi hanno l'etichetta accanto;
+     le altre immagini hanno la dicitura nel piè di pagina. Qui basta marcare
+     video, voci, testo e immagini e l'etichetta compare da sola, nella lingua
      di chi guarda. Metterla a mano vuol dire prima o poi dimenticarla, e la
      sanzione arriva a 15 milioni.
 
      Uso:  <video data-ai-gen>…</video>          → «Video generato…»
+           <img data-ai-gen="immagine" …>        → «Immagine generata…»
            <audio data-ai-gen="voce">…</audio>   → «Voce generata…»
            <div data-ai-gen="testo">…</div>      → «Testo generato…»
      Per il testo l'etichetta va prima del contenuto: si legge dall'alto, e
@@ -344,6 +346,8 @@
   var AI_GEN={
     video:{it:'Video generato con l\'intelligenza artificiale',en:'Video generated with artificial intelligence',
       si:'කෘත්‍රිම බුද්ධියෙන් සාදන ලද වීඩියෝව',ta:'செயற்கை நுண்ணறிவால் உருவாக்கப்பட்ட காணொளி'},
+    immagine:{it:'Immagine generata con l\'intelligenza artificiale',en:'Image generated with artificial intelligence',
+      si:'කෘත්‍රිම බුද්ධියෙන් සාදන ලද රූපය',ta:'செயற்கை நுண்ணறிவால் உருவாக்கப்பட்ட படம்'},
     voce:{it:'Voce generata con l\'intelligenza artificiale',en:'Voice generated with artificial intelligence',
       si:'කෘත්‍රිම බුද්ධියෙන් සාදන ලද හඬ',ta:'செயற்கை நுண்ணறிவால் உருவாக்கப்பட்ட குரல்'},
     testo:{it:'Testo generato con l\'intelligenza artificiale: informazioni generali, non consulenza professionale',

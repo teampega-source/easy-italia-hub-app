@@ -19,7 +19,7 @@
 - Immagini/video AI: riattivare MCP **meigen** (da `.references/mcp-disabled.json`), mai altri provider. Conferma prima di video, batch >1, 2K/4K.
 
 ## Contenuti generati dall'AI
-- Immagini: nessuna etichetta per immagine. La dichiarazione sta nel piè di pagina (`.footer-ai` / `.pf-ai`, chiave `aiNote`), tradotta in 4 lingue. Testo, video e voci: `data-ai-gen` e `eih.js` mette l'etichetta. Obbligo art. 50 Reg. UE 2024/1689.
+- Immagini che sembrano fotografie reali (persone o luoghi): `data-ai-gen="immagine"`, piccola etichetta accanto. Cartoline, poster e sfondi decorativi: nessuna etichetta, vale la dicitura nel piè di pagina (`.footer-ai` / `.pf-ai`, chiave `aiNote`), tradotta in 4 lingue. Testo, video e voci: `data-ai-gen`. Obbligo art. 50 Reg. UE 2024/1689.
 
 ## GitHub
 - Dopo ogni push: creare PR e mergiarla autonomamente (squash su main). L'utente non tocca GitHub.

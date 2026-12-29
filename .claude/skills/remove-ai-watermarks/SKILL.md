@@ -11,10 +11,12 @@ CLI Python per le filigrane di provenienza AI. Pacchetto su PyPI:
 
 ## Limite non negoziabile per questo repo
 
-Easy Italia Hub pubblica immagini generate con AI e le dichiara con la dicitura
-nel piè di pagina, obbligo dell'art. 50 Reg. UE 2024/1689 (sanzioni fino a
-15M€). **Sulle immagini la dicitura resta sempre**: questa skill non si usa per
-toglierla, né per ripulire i metadati di un'immagine prima del deploy.
+Easy Italia Hub pubblica immagini generate con AI e le dichiara con una piccola
+etichetta accanto alle fotografie realistiche di persone o luoghi, più la
+dicitura nel piè di pagina per le altre immagini. Obbligo dell'art. 50 Reg. UE
+2024/1689 (sanzioni fino a 15M€). **Sui contenuti restano sempre etichetta e
+dicitura**: questa skill non si usa per toglierle, né per ripulire i metadati
+di un'immagine prima del deploy.
 
 Video, voci sintetiche e ogni altro caso: **decide l'utente, volta per volta**.
 Chiedere prima di toccare qualsiasi filigrana su un media destinato al sito.
