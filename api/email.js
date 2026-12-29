@@ -4,7 +4,7 @@
 
 const { isRateLimited, clientIp } = require('./_ratelimit');
 const {
-  isCron, isSameOrigin, validEmail, text, json, verifyTurnstile,
+  isCron, isSameOrigin, validEmail, text, cleanLang, json, verifyTurnstile,
 } = require('./_security');
 
 const MAX_NAME = 120;
@@ -182,7 +182,7 @@ function signupStrings(lang) {
           body: 'Easy Italia Hub-இல் இணைந்ததற்கு நன்றி. இப்போது அடிப்படை படிப்புகள், முழு வழிகாட்டிகள், AI ஆலோசகர் மற்றும் இத்தாலியில் உங்கள் வாழ்க்கைக்கான அனைத்து கருவிகளையும் அணுகலாம்.',
           note: 'நீங்கள் பதிவு செய்யவில்லை என்றால், இதைப் புறக்கணிக்கவும்.' },
   };
-  return S[['it', 'en', 'si', 'ta'].includes(lang) ? lang : 'it'];
+  return S[['it', 'en', 'si', 'ta'].includes(lang) ? lang : 'en'];
 }
 
 // ── REMIND ──────────────────────────────────────────────────────────────────
@@ -217,8 +217,8 @@ async function handleRemind(req, res, body) {
     .slice(0, 20);
 
   const subject = upcoming.length > 0
-    ? `Le tue prossime ${upcoming.length} scadenz${upcoming.length > 1 ? 'e' : 'a'} — Easy Italia Hub`
-    : 'La tua lista scadenze — Easy Italia Hub';
+    ? REMIND[cleanLang(body.lang, 'en')].subjectMany(upcoming.length)
+    : REMIND[cleanLang(body.lang, 'en')].subjectNone;
 
   const resp = await fetch('https://api.resend.com/emails', {
     method: 'POST',
@@ -227,7 +227,7 @@ async function handleRemind(req, res, body) {
       from: 'Easy Italia Hub <promemoria@easyitaliahub.it>',
       to: [email],
       subject,
-      html: buildRemindHtml(name || null, upcoming),
+      html: buildRemindHtml(name || null, upcoming, body.lang),
     }),
   });
 
@@ -279,7 +279,7 @@ function confirmStrings(lang) {
     si: { subject: 'අපි ඔබගේ පණිවිඩය ලැබුණා ✓', title: 'පණිවිඩය ලැබුණා', hi: 'ආයුබෝවන්', body: 'අප හා සම්බන්ධ වීම ගැන ස්තූතියි. ඔබගේ පණිවිඩය අපට ලැබී ඇති අතර, සාමාන්‍යයෙන් වැඩ කරන දින 1–2ක් ඇතුළත පිළිතුරු දෙන්නෙමු.', copy: 'ඔබගේ පණිවිඩයේ පිටපත', note: 'මෙය ස්වයංක්‍රීය තහවුරු කිරීමකි. ඔබ අප හා සම්බන්ධ නොවූයේ නම්, මෙය නොසලකා හරින්න.' },
     ta: { subject: 'உங்கள் செய்தியை நாங்கள் பெற்றோம் ✓', title: 'செய்தி பெறப்பட்டது', hi: 'வணக்கம்', body: 'எங்களைத் தொடர்பு கொண்டதற்கு நன்றி. உங்கள் செய்தியை நாங்கள் பெற்றுள்ளோம், பொதுவாக 1–2 வேலை நாட்களுக்குள் பதிலளிப்போம்.', copy: 'உங்கள் செய்தியின் நகல்', note: 'இது தானியங்கி உறுதிப்படுத்தல். நீங்கள் தொடர்பு கொள்ளவில்லை என்றால், இதைப் புறக்கணிக்கவும்.' },
   };
-  return S[['it', 'en', 'si', 'ta'].includes(lang) ? lang : 'it'];
+  return S[['it', 'en', 'si', 'ta'].includes(lang) ? lang : 'en'];
 }
 
 function buildConfirmHtml(name, message, c) {
@@ -320,10 +320,38 @@ function fmtDate(s) {
   return `${dt.getDate()} ${MONTHS[dt.getMonth()]} ${dt.getFullYear()}`;
 }
 
-function buildRemindHtml(name, deadlines) {
+const REMIND = {
+  en: { subjectMany: n => `Your next ${n} deadline${n > 1 ? 's' : ''} — Easy Italia Hub`, subjectNone: 'Your deadline list — Easy Italia Hub',
+        title: "Your deadlines<br/><span style=\"color:#c8a96e;\">at a glance</span>",
+        hi: n => n ? `Hi ${escHtml(n)},` : 'Hi,', intro: g => `${g} here are your deadlines for the <strong style=\"color:#e8dcc8;\">next 60 days</strong>.`,
+        empty: 'No deadlines in the next 60 days.', overdue: d => `Overdue by ${d} days`, today: 'Today', tomorrow: 'Tomorrow', inDays: d => `In ${d} days`,
+        soon: d => `In ${d} days`, btn: 'Open your Dashboard &rarr;', foot: 'You received this email because you requested it from your dashboard on',
+        lang: 'en' },
+  it: { subjectMany: n => `Le tue prossime ${n} scadenz${n > 1 ? 'e' : 'a'} — Easy Italia Hub`, subjectNone: 'La tua lista scadenze — Easy Italia Hub',
+        title: "Le tue scadenze<br/><span style=\"color:#c8a96e;\">in un colpo d'occhio</span>",
+        hi: n => n ? `Ciao ${escHtml(n)},` : 'Ciao,', intro: g => `${g} ecco le tue scadenze nei <strong style=\"color:#e8dcc8;\">prossimi 60 giorni</strong>.`,
+        empty: 'Nessuna scadenza nei prossimi 60 giorni.', overdue: d => `Scaduta da ${d} gg`, today: 'Oggi', tomorrow: 'Domani', inDays: d => `Tra ${d} giorni`,
+        soon: d => d === 0 ? 'Oggi' : d === 1 ? 'Domani' : `Tra ${d} gg`, btn: 'Apri la Dashboard &rarr;', foot: "Hai ricevuto questa email perché l'hai richiesta dalla tua dashboard su",
+        lang: 'it' },
+  si: { subjectMany: n => `ඔබගේ ඉදිරි කාලසීමා ${n} — Easy Italia Hub`, subjectNone: 'ඔබගේ කාලසීමා ලැයිස්තුව — Easy Italia Hub',
+        title: "ඔබගේ කාලසීමා<br/><span style=\"color:#c8a96e;\">එක බැල්මකින්</span>",
+        hi: n => n ? `ආයුබෝවන් ${escHtml(n)},` : 'ආයුබෝවන්,', intro: g => `${g} ඉදිරි දින 60 තුළ ඔබගේ කාලසීමා මෙසේය.`,
+        empty: 'ඉදිරි දින 60 තුළ කාලසීමා නොමැත.', overdue: d => `දින ${d}කට ඉකුත් වී ඇත`, today: 'අද', tomorrow: 'හෙට', inDays: d => `දින ${d}කින්`,
+        soon: d => d === 0 ? 'අද' : d === 1 ? 'හෙට' : `දින ${d}කින්`, btn: 'ඔබගේ Dashboard විවෘත කරන්න &rarr;', foot: 'ඔබගේ dashboard වෙතින් ඉල්ලා සිටි නිසා මෙම ඊමේලය ඔබට ලැබී ඇත:',
+        lang: 'si' },
+  ta: { subjectMany: n => `உங்கள் அடுத்த ${n} காலக்கெடு${n > 1 ? 'கள்' : ''} — Easy Italia Hub`, subjectNone: 'உங்கள் காலக்கெடு பட்டியல் — Easy Italia Hub',
+        title: "உங்கள் காலக்கெடுகள்<br/><span style=\"color:#c8a96e;\">ஒரு பார்வையில்</span>",
+        hi: n => n ? `வணக்கம் ${escHtml(n)},` : 'வணக்கம்,', intro: g => `${g} அடுத்த 60 நாட்களுக்கான உங்கள் காலக்கெடுகள் இங்கே.`,
+        empty: 'அடுத்த 60 நாட்களில் காலக்கெடு எதுவும் இல்லை.', overdue: d => `${d} நாட்கள் கடந்துவிட்டது`, today: 'இன்று', tomorrow: 'நாளை', inDays: d => `${d} நாட்களில்`,
+        soon: d => d === 0 ? 'இன்று' : d === 1 ? 'நாளை' : `${d} நாட்களில்`, btn: 'உங்கள் Dashboard-ஐத் திறக்கவும் &rarr;', foot: 'உங்கள் dashboard-இல் இருந்து கோரியதால் இந்த மின்னஞ்சல் உங்களுக்கு வந்தது:',
+        lang: 'ta' },
+};
+
+function buildRemindHtml(name, deadlines, userLang) {
   const GOLD = '#c8a96e', BG = '#0e0b06', BG2 = '#1a130a', FG = '#e8dcc8';
   const MID = '#a89070', LOW = '#7d7058', CORAL = '#eb5939', GREEN = '#1f9d55';
-  const greeting = name ? `Ciao ${escHtml(name)},` : 'Ciao,';
+  const RL = REMIND[cleanLang(userLang, 'en')];
+  const greeting = RL.hi(name || '');
 
   const rows = deadlines.length > 0
     ? deadlines.map(d => {
@@ -332,10 +360,10 @@ function buildRemindHtml(name, deadlines) {
         const diff = dt ? Math.round((dt - today) / 86400000) : 0;
         const isPast = diff < 0, isSoon = !isPast && diff <= 7;
         const badge = isPast
-          ? `<span style="background:rgba(235,89,57,.15);color:${CORAL};border:1px solid rgba(235,89,57,.3);border-radius:99px;font-size:12px;padding:3px 10px;">Scaduta da ${Math.abs(diff)} gg</span>`
+          ? `<span style="background:rgba(235,89,57,.15);color:${CORAL};border:1px solid rgba(235,89,57,.3);border-radius:99px;font-size:12px;padding:3px 10px;">${RL.overdue(Math.abs(diff))}</span>`
           : isSoon
-            ? `<span style="background:rgba(235,89,57,.15);color:${CORAL};border:1px solid rgba(235,89,57,.3);border-radius:99px;font-size:12px;padding:3px 10px;">${diff === 0 ? 'Oggi' : diff === 1 ? 'Domani' : 'Tra '+diff+' gg'}</span>`
-            : `<span style="background:rgba(31,157,85,.12);color:${GREEN};border:1px solid rgba(31,157,85,.28);border-radius:99px;font-size:12px;padding:3px 10px;">Tra ${diff} giorni</span>`;
+            ? `<span style="background:rgba(235,89,57,.15);color:${CORAL};border:1px solid rgba(235,89,57,.3);border-radius:99px;font-size:12px;padding:3px 10px;">${RL.soon(diff)}</span>`
+            : `<span style="background:rgba(31,157,85,.12);color:${GREEN};border:1px solid rgba(31,157,85,.28);border-radius:99px;font-size:12px;padding:3px 10px;">${RL.inDays(diff)}</span>`;
         return `<tr><td style="padding:12px 0;border-bottom:1px solid rgba(125,112,88,.12);">
           <table width="100%" cellpadding="0" cellspacing="0">
             <tr><td style="font-size:15px;color:${FG};font-weight:600;">${escHtml(d.title)}</td>
@@ -343,9 +371,9 @@ function buildRemindHtml(name, deadlines) {
             <tr><td colspan="2" style="font-size:12px;color:${LOW};padding-top:3px;">${fmtDate(d.date)}${d.note ? ' · ' + escHtml(d.note) : ''}</td></tr>
           </table></td></tr>`;
       }).join('')
-    : `<tr><td style="padding:18px 0;color:${MID};font-size:14px;text-align:center;">Nessuna scadenza nei prossimi 60 giorni.</td></tr>`;
+    : `<tr><td style="padding:18px 0;color:${MID};font-size:14px;text-align:center;">${RL.empty}</td></tr>`;
 
-  return `<!DOCTYPE html><html lang="it">
+  return `<!DOCTYPE html><html lang="${RL.lang}">
 <head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/></head>
 <body style="margin:0;padding:0;background:#080604;font-family:system-ui,-apple-system,sans-serif;">
 <table width="100%" cellpadding="0" cellspacing="0" style="background:#080604;">
@@ -353,17 +381,17 @@ function buildRemindHtml(name, deadlines) {
     <table width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;">
       <tr><td style="background:linear-gradient(135deg,${BG} 0%,#1c150a 100%);border-radius:16px 16px 0 0;padding:36px 40px 28px;border-top:3px solid ${GOLD};">
         <p style="margin:0 0 4px;font-size:12px;color:${LOW};letter-spacing:.1em;text-transform:uppercase;">Easy Italia Hub</p>
-        <h1 style="margin:0;font-size:24px;font-weight:700;color:${FG};line-height:1.3;">Le tue scadenze<br/><span style="color:${GOLD};">in un colpo d'occhio</span></h1>
+        <h1 style="margin:0;font-size:24px;font-weight:700;color:${FG};line-height:1.3;">${RL.title}</h1>
       </td></tr>
       <tr><td style="background:${BG2};padding:28px 40px;border:1px solid rgba(125,112,88,.18);border-top:none;">
-        <p style="margin:0 0 20px;font-size:14px;color:${MID};line-height:1.7;">${greeting} ecco le tue scadenze nei <strong style="color:${FG};">prossimi 60 giorni</strong>.</p>
+        <p style="margin:0 0 20px;font-size:14px;color:${MID};line-height:1.7;">${RL.intro(greeting)}</p>
         <table width="100%" cellpadding="0" cellspacing="0">${rows}</table>
         <div style="margin-top:28px;text-align:center;">
-          <a href="https://easyitaliahub.it/dashboard" style="display:inline-block;background:${GOLD};color:#0e0b06;text-decoration:none;font-weight:700;font-size:14px;padding:13px 30px;border-radius:99px;">Apri la Dashboard &rarr;</a>
+          <a href="https://easyitaliahub.it/dashboard" style="display:inline-block;background:${GOLD};color:#0e0b06;text-decoration:none;font-weight:700;font-size:14px;padding:13px 30px;border-radius:99px;">${RL.btn}</a>
         </div>
       </td></tr>
       <tr><td style="background:${BG};border-radius:0 0 16px 16px;padding:18px 40px;border:1px solid rgba(125,112,88,.12);border-top:none;text-align:center;">
-        <p style="margin:0;font-size:11px;color:${LOW};line-height:1.7;">Hai ricevuto questa email perché l'hai richiesta dalla tua dashboard su <a href="https://easyitaliahub.it" style="color:${GOLD};text-decoration:none;">easyitaliahub.it</a>.</p>
+        <p style="margin:0;font-size:11px;color:${LOW};line-height:1.7;">${RL.foot} <a href="https://easyitaliahub.it" style="color:${GOLD};text-decoration:none;">easyitaliahub.it</a>.</p>
       </td></tr>
     </table>
   </td></tr>

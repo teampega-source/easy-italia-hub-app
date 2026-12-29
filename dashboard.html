@@ -1151,7 +1151,7 @@ setTimeout(function(){document.documentElement.classList.remove("eih-tr-attesa")
         var resp = await fetch('/api/email', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ type: 'remind', email: email, deadlines: dls }),
+          body: JSON.stringify({ type: 'remind', email: email, deadlines: dls, lang: (function(){try{return localStorage.getItem('eih-lang')||window.EIH_LANG||'en';}catch(e){return window.EIH_LANG||'en';}})() }),
         });
         var data = await resp.json();
         if (data.ok) {

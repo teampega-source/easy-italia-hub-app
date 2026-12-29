@@ -73,6 +73,23 @@
   var backendKey = "";     // anon key pubblica (solo REAL mode)
   var _authSettings = null; // cache impostazioni pubbliche /auth/v1/settings
 
+  // Lingua del sito: finisce in user_metadata.lang e guida i template email.
+  function siteLang() {
+    var l = '';
+    try { l = window.EIH_LANG || localStorage.getItem('eih-lang') || 'en'; } catch (e) { l = 'en'; }
+    l = String(l || 'en').toLowerCase();
+    return ['it', 'en', 'si', 'ta'].indexOf(l) >= 0 ? l : 'en';
+  }
+  function updateLangMetadata(session) {
+    try {
+      if (!configured || !supabase || !session || !session.user) return;
+      var want = siteLang();
+      var meta = session.user.user_metadata || {};
+      if (meta.lang === want) return;
+      supabase.auth.updateUser({ data: Object.assign({}, meta, { lang: want }) }).catch(function () {});
+    } catch (e) { /* ignore */ }
+  }
+
   // ── Turnstile (verifica bot/human alla registrazione) ─────────────────────
   var _tsWidget = null, _tsLoading = null;
   function tsSiteKey() { try { return (typeof window !== "undefined" && window.EIH_TURNSTILE_SITEKEY) || null; } catch (e) { return null; } }
@@ -167,6 +184,7 @@
                   email: session.user.email || "",
                   name: (session.user.user_metadata && session.user.user_metadata.name) || "",
                 });
+                updateLangMetadata(session);
               } else if (event === "SIGNED_OUT") {
                 lsRemove(LS_REGISTERED);
                 lsRemove(LS_DEMO_USER);
@@ -182,6 +200,7 @@
                   email: session.user.email || "",
                   name: (session.user.user_metadata && session.user.user_metadata.name) || "",
                 });
+                updateLangMetadata(session);
               }
               console.info("[EIH] Supabase backend active.");
               return true;
@@ -278,7 +297,7 @@
     signUp: function (email, password, meta, captchaToken) {
       return ready.then(function () {
         if (configured && supabase) {
-          var opts = { data: meta || {} };
+          var opts = { data: Object.assign({}, meta || {}, { lang: siteLang() }) };
           if (captchaToken) opts.captchaToken = captchaToken;
           return supabase.auth
             .signUp({ email: email, password: password, options: opts })
@@ -307,6 +326,7 @@
           return supabase.auth
             .signInWithPassword(payload)
             .then(function (res) {
+              if (res.data && res.data.session) updateLangMetadata(res.data.session);
               return { user: (res.data && res.data.user) || null, session: (res.data && res.data.session) || null, error: res.error || null };
             });
         }
@@ -348,7 +368,7 @@
     signInWithMagicLink: function (email, redirectTo, captchaToken) {
       return ready.then(function () {
         if (configured && supabase) {
-          var opts = { emailRedirectTo: redirectTo || (window.location.origin + '/dashboard') };
+          var opts = { emailRedirectTo: redirectTo || (window.location.origin + '/dashboard'), data: { lang: siteLang() } };
           if (captchaToken) opts.captchaToken = captchaToken;
           return supabase.auth.signInWithOtp({ email: email, options: opts }).then(function (res) {
             return { error: (res && res.error) || null };

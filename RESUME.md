@@ -1,8 +1,23 @@
 # 📌 RESUME — Dove siamo arrivati
 
-> Ultimo aggiornamento: 3 agosto 2026 (lingua predefinita inglese)
+> Ultimo aggiornamento: 29 dicembre 2026 (email multilingua)
 
-## 🆕 3 agosto: la lingua predefinita del sito è l'inglese
+## 🆕 29 dicembre: le email seguono la lingua del sito
+
+- **Supabase Auth:** i 13 template (oggetti e contenuti) sono in inglese, italiano,
+singalese e tamil; l'inglese è il default. Lo script Go sceglie la lingua da
+`user_metadata.lang`. `eih-auth.js` salva la lingua del sito in registrazione e
+magic link, e la riallinea dopo accesso, sessione o OAuth.
+- **Email del sito:** conferma contatti, benvenuto registrazione, conferma e
+benvenuto newsletter e promemoria scadenze seguono la lingua corrente; default
+inglese. La newsletter usa la lingua salvata sull'iscritto. La dashboard invia
+`lang` con il promemoria.
+- **Limite noto:** il recupero password per chi non è loggato usa l'ultima lingua
+salvata nel profilo; chi non ne ha una riceve l'inglese. La modifica della
+lingua mentre si è loggati viene salvata al caricamento successivo o al login.
+- **Cache:** `sw.js` portato a `eih-v110`.
+
+## 3 agosto: la lingua predefinita del sito è l'inglese
 
 Chi arriva senza aver mai scelto una lingua vede il sito in inglese. L'italiano è
 diventato una scelta come le altre. Verifica: `node scripts/audit-lingua-predefinita.mjs`

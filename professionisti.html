@@ -137,7 +137,7 @@ document.getElementById('pf').addEventListener('submit', function(e){
   fetch('/api/email', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ type: 'contact', name: name, email: email, message: full, website: document.getElementById('website').value })
+    body: JSON.stringify({ type: 'contact', name: name, email: email, message: full, website: document.getElementById('website').value, lang: (function(){try{return localStorage.getItem('eih-lang')||window.EIH_LANG||'en';}catch(e){return window.EIH_LANG||'en';}})() })
   }).then(function(r){ return r.json(); }).then(function(d){
     btn.disabled = false;
     st.textContent = (d && (d.ok || d.demo)) ? '✓ Ricevuta! Ti ricontattiamo presto.' : (d.error || 'Errore. Riprova.');

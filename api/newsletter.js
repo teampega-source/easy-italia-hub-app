@@ -36,7 +36,7 @@ module.exports = async function handler(req, res) {
 
   const email = text(body.email, 254).toLowerCase();
   const name  = text(body.name, 120);
-  const lang  = cleanLang(body.lang, 'it');
+  const lang  = cleanLang(body.lang, 'en');
 
   if (!validEmail(email))
     return json(res, 400, { error: 'Email non valida.' });
@@ -45,7 +45,7 @@ module.exports = async function handler(req, res) {
   if (!captchaOk) return json(res, 400, { error: 'Verifica anti-bot non riuscita. Ricarica e riprova.' });
 
   if (!SUPABASE_URL || !SUPABASE_KEY) {
-    if (RESEND_KEY) await sendConfirmEmail(email, name, 'DEMO_TOKEN_NO_DB');
+    if (RESEND_KEY) await sendConfirmEmail(email, name, 'DEMO_TOKEN_NO_DB', lang);
     return json(res, 200, { pending: true, demo: true });
   }
 
@@ -77,7 +77,7 @@ module.exports = async function handler(req, res) {
     return json(res, 500, { error: 'Errore. Riprova.' });
   }
 
-  if (RESEND_KEY) await sendConfirmEmail(email, name, token);
+  if (RESEND_KEY) await sendConfirmEmail(email, name, token, lang);
 
   return json(res, 200, { pending: true });
 };
@@ -89,9 +89,9 @@ async function handleConfirm(req, res) {
   if (!SUPABASE_URL || !SUPABASE_KEY)
     return redirect(res, '/conferma-newsletter?ok=1&demo=1');
 
-  // unsub_token arriva con migration-012; se manca, la conferma funziona lo stesso.
+  // unsub_token e lang arrivano con migration-012; se mancano, la conferma funziona lo stesso.
   let lookup = await sbFetch('GET',
-    `newsletter_subscribers?token=eq.${token}&select=id,email,name,confirmed,token_expires_at,unsub_token`);
+    `newsletter_subscribers?token=eq.${token}&select=id,email,name,confirmed,token_expires_at,unsub_token,lang`);
   if (!lookup.ok) {
     lookup = await sbFetch('GET',
       `newsletter_subscribers?token=eq.${token}&select=id,email,name,confirmed,token_expires_at`);
@@ -123,7 +123,7 @@ async function handleConfirm(req, res) {
   }
 
   if (RESEND_KEY) {
-    sendWelcome(sub.email, sub.name, sub.unsub_token).catch((e) => logError('nl-welcome', e));
+    sendWelcome(sub.email, sub.name, sub.unsub_token, sub.lang).catch((e) => logError('nl-welcome', e));
     notifyAdmin(sub.email, sub.name).catch((e) => logError('nl-admin', e));
   }
 
@@ -171,37 +171,80 @@ async function handleUnsubscribe(req, res) {
     `<p><a href="/" style="color:#9a7d45">Torna a Easy Italia Hub →</a></p></body></html>`);
 }
 
-async function sendConfirmEmail(email, name, token) {
-  const link = `${SITE}/api/newsletter?token=${token}`;
-  const greeting = name ? `Ciao ${escHtml(name)},` : 'Ciao,';
-  const html = wrap('Conferma la tua iscrizione', `
-    <p style="margin:0 0 18px;font-size:15px;color:#e8dcc8;line-height:1.7;">${greeting}<br>
-    Hai richiesto di iscriverti alla newsletter di <strong>Easy Italia Hub</strong>. Clicca il tasto qui sotto per confermare.</p>
-    <div style="text-align:center;margin:28px 0;">
-      <a href="${link}" style="display:inline-block;background:#c8a96e;color:#0e0b06;text-decoration:none;font-weight:700;font-size:15px;padding:14px 36px;border-radius:99px;">Conferma iscrizione →</a>
-    </div>
-    <p style="margin:0;font-size:12px;color:#7d7058;line-height:1.7;">Il link è valido per 24 ore. Se non hai richiesto l'iscrizione, ignora questa email.</p>
-    <p style="margin:12px 0 0;font-size:11px;color:#7d7058;word-break:break-all;">Oppure copia: ${escHtml(link)}</p>`);
+const NL = {
+  en: {
+    cSubject: 'Confirm your subscription — Easy Italia Hub', cTitle: 'Confirm your subscription', hi: 'Hi',
+    cBody: 'You asked to join the <strong>Easy Italia Hub</strong> newsletter. Click the button below to confirm.',
+    cBtn: 'Confirm subscription →', cNote: 'The link is valid for 24 hours. If you did not request this subscription, ignore this email.', cOr: 'Or copy:',
+    wSubject: 'Welcome to Easy Italia Hub 🎉', wTitle: "You're subscribed to the newsletter!",
+    wBody: 'Your subscription to <strong>Easy Italia Hub</strong> is confirmed.',
+    wInfo: 'You will receive updates on bureaucratic news, selected opportunities and resources for your life in Italy. No spam, promised.',
+    wBtn: 'Visit Easy Italia Hub →', wUnsub: u => `To unsubscribe at any time <a href="${u}" style="color:#7d7058">click here</a>.`,
+  },
+  it: {
+    cSubject: 'Conferma la tua iscrizione — Easy Italia Hub', cTitle: 'Conferma la tua iscrizione', hi: 'Ciao',
+    cBody: "Hai richiesto di iscriverti alla newsletter di <strong>Easy Italia Hub</strong>. Clicca il tasto qui sotto per confermare.",
+    cBtn: 'Conferma iscrizione →', cNote: "Il link è valido per 24 ore. Se non hai richiesto l'iscrizione, ignora questa email.", cOr: 'Oppure copia:',
+    wSubject: 'Benvenuto in Easy Italia Hub 🎉', wTitle: 'Sei iscritto alla newsletter!',
+    wBody: 'La tua iscrizione a <strong>Easy Italia Hub</strong> è confermata.',
+    wInfo: 'Riceverai aggiornamenti su novità burocratiche, opportunità selezionate e risorse per la tua vita in Italia. Nessuno spam, promesso.',
+    wBtn: 'Visita Easy Italia Hub →', wUnsub: u => `Per disdire in qualsiasi momento <a href="${u}" style="color:#7d7058">clicca qui</a>.`,
+  },
+  si: {
+    cSubject: 'ඔබගේ දායකත්වය තහවුරු කරන්න — Easy Italia Hub', cTitle: 'ඔබගේ දායකත්වය තහවුරු කරන්න', hi: 'ආයුබෝවන්',
+    cBody: 'ඔබ <strong>Easy Italia Hub</strong> ප්‍රවෘත්ති පත්‍රිකාවට ලියාපදිංචි වීමට ඉල්ලා ඇත. තහවුරු කිරීමට පහත බොත්තම ඔබන්න.',
+    cBtn: 'දායකත්වය තහවුරු කරන්න →', cNote: 'මෙම සබැඳිය පැය 24ක් සඳහා වලංගුය. ඔබ ලියාපදිංචි වීමට ඉල්ලා නොසිටියේ නම්, මෙම ඊමේලය නොසලකා හරින්න.', cOr: 'හෝ මෙය පිටපත් කරන්න:',
+    wSubject: 'Easy Italia Hub වෙත සාදරයෙන් පිළිගනිමු 🎉', wTitle: 'ඔබ ප්‍රවෘත්ති පත්‍රිකාවට දායක වී ඇත!',
+    wBody: 'ඔබගේ <strong>Easy Italia Hub</strong> දායකත්වය තහවුරු කර ඇත.',
+    wInfo: 'නිල නිවේදන, තෝරාගත් අවස්ථා සහ ඉතාලියේ ඔබේ ජීවිතය සඳහා සම්පත් පිළිබඳ යාවත්කාලීන ඔබට ලැබෙනු ඇත. Spam නැත.',
+    wBtn: 'Easy Italia Hub බලන්න →', wUnsub: u => `ඕනෑම වේලාවක දායකත්වය අවසන් කිරීමට <a href="${u}" style="color:#7d7058">මෙතැන ක්ලික් කරන්න</a>.`,
+  },
+  ta: {
+    cSubject: 'உங்கள் சந்தாவை உறுதிப்படுத்தவும் — Easy Italia Hub', cTitle: 'உங்கள் சந்தாவை உறுதிப்படுத்தவும்', hi: 'வணக்கம்',
+    cBody: 'நீங்கள் <strong>Easy Italia Hub</strong> செய்திமடலில் சேர கோரியுள்ளீர்கள். உறுதிப்படுத்த கீழே உள்ள பொத்தானை அழுத்தவும்.',
+    cBtn: 'சந்தாவை உறுதிப்படுத்தவும் →', cNote: 'இந்த இணைப்பு 24 மணி நேரம் செல்லுபடியாகும். இந்த சந்தாவை நீங்கள் கோரவில்லை என்றால், இந்த மின்னஞ்சலைப் புறக்கணிக்கவும்.', cOr: 'அல்லது நகலெடுக்கவும்:',
+    wSubject: 'Easy Italia Hub-க்கு வரவேற்கிறோம் 🎉', wTitle: 'செய்திமடலுக்கு நீங்கள் சந்தா செய்துள்ளீர்கள்!',
+    wBody: 'உங்கள் <strong>Easy Italia Hub</strong> சந்தா உறுதிப்படுத்தப்பட்டது.',
+    wInfo: 'அதிகாரப்பூர்வ செய்திகள், தேர்ந்தெடுக்கப்பட்ட வாய்ப்புகள் மற்றும் இத்தாலியில் உங்கள் வாழ்க்கைக்கான வளங்கள் பற்றிய புதுப்பிப்புகளைப் பெறுவீர்கள். Spam இல்லை.',
+    wBtn: 'Easy Italia Hub-ஐப் பார்க்கவும் →', wUnsub: u => `எப்போது வேண்டுமானாலும் சந்தாவை நிறுத்த <a href="${u}" style="color:#7d7058">இங்கே கிளிக் செய்யவும்</a>.`,
+  },
+};
+const nlFor = lang => NL[['it', 'en', 'si', 'ta'].includes(lang) ? lang : 'en'];
 
-  await resendSend({ to: [email], subject: 'Conferma la tua iscrizione — Easy Italia Hub', html });
+async function sendConfirmEmail(email, name, token, lang) {
+  const T = nlFor(lang);
+  const link = `${SITE}/api/newsletter?token=${token}`;
+  const greeting = name ? `${T.hi} ${escHtml(name)},` : `${T.hi},`;
+  const html = wrap(T.cTitle, `
+    <p style="margin:0 0 18px;font-size:15px;color:#e8dcc8;line-height:1.7;">${greeting}<br>
+    ${T.cBody}</p>
+    <div style="text-align:center;margin:28px 0;">
+      <a href="${link}" style="display:inline-block;background:#c8a96e;color:#0e0b06;text-decoration:none;font-weight:700;font-size:15px;padding:14px 36px;border-radius:99px;">${T.cBtn}</a>
+    </div>
+    <p style="margin:0;font-size:12px;color:#7d7058;line-height:1.7;">${T.cNote}</p>
+    <p style="margin:12px 0 0;font-size:11px;color:#7d7058;word-break:break-all;">${T.cOr} ${escHtml(link)}</p>`, nlFor(lang) === NL.it ? 'it' : (NL.si === T ? 'si' : (NL.ta === T ? 'ta' : 'en')));
+
+  await resendSend({ to: [email], subject: T.cSubject, html });
 }
 
-async function sendWelcome(email, name, unsubToken) {
-  const greeting = name ? `Ciao ${escHtml(name)},` : 'Ciao,';
+async function sendWelcome(email, name, unsubToken, lang) {
+  const T = nlFor(lang);
+  const unlocked = name ? `${T.hi} ${escHtml(name)},` : `${T.hi},`;
   const unsub = unsubToken
     ? `${SITE}/api/newsletter?action=unsubscribe&token=${encodeURIComponent(unsubToken)}`
     : `${SITE}/contatti`;
-  const html = wrap('Sei iscritto alla newsletter!', `
-    <p style="margin:0 0 18px;font-size:15px;color:#e8dcc8;line-height:1.7;">${greeting}<br>
-    La tua iscrizione a <strong>Easy Italia Hub</strong> è confermata.</p>
-    <p style="margin:0 0 18px;font-size:14px;color:#a89070;line-height:1.7;">Riceverai aggiornamenti su novità burocratiche, opportunità selezionate e risorse per la tua vita in Italia. Nessuno spam, promesso.</p>
+  const htmlLang = NL.it === T ? 'it' : (NL.si === T ? 'si' : (NL.ta === T ? 'ta' : 'en'));
+  const html = wrap(T.wTitle, `
+    <p style="margin:0 0 18px;font-size:15px;color:#e8dcc8;line-height:1.7;">${unlocked}<br>
+    ${T.wBody}</p>
+    <p style="margin:0 0 18px;font-size:14px;color:#a89070;line-height:1.7;">${T.wInfo}</p>
     <div style="text-align:center;margin:28px 0;">
-      <a href="${SITE}" style="display:inline-block;background:#c8a96e;color:#0e0b06;text-decoration:none;font-weight:700;font-size:14px;padding:13px 30px;border-radius:99px;">Visita Easy Italia Hub →</a>
+      <a href="${SITE}" style="display:inline-block;background:#c8a96e;color:#0e0b06;text-decoration:none;font-weight:700;font-size:14px;padding:13px 30px;border-radius:99px;">${T.wBtn}</a>
     </div>
-    <p style="margin:0;font-size:11px;color:#7d7058;">Per disdire in qualsiasi momento <a href="${unsub}" style="color:#7d7058">clicca qui</a>.</p>`);
+    <p style="margin:0;font-size:11px;color:#7d7058;">${T.wUnsub(unsub)}</p>`, htmlLang);
 
   await resendSend({
-    to: [email], subject: 'Benvenuto in Easy Italia Hub 🎉', html,
+    to: [email], subject: T.wSubject, html,
     headers: unsubToken ? { 'List-Unsubscribe': `<${unsub}>` } : undefined,
   });
 }
@@ -240,8 +283,8 @@ function escHtml(s) {
   return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 }
 
-function wrap(title, inner) {
-  return `<!DOCTYPE html><html lang="it"><head><meta charset="UTF-8"/></head>
+function wrap(title, inner, htmlLang) {
+  return `<!DOCTYPE html><html lang="${htmlLang || 'it'}"><head><meta charset="UTF-8"/></head>
 <body style="margin:0;padding:0;background:#080604;font-family:system-ui,-apple-system,sans-serif;">
 <table width="100%" cellpadding="0" cellspacing="0" style="background:#080604;">
 <tr><td align="center" style="padding:32px 16px;">
