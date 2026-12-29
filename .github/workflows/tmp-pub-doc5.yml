@@ -1,0 +1,23 @@
+name: tmp-pub-doc5
+on:
+  push:
+    paths:
+      - '.github/tmp-pub/GO'
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Applica modifica e pulisci
+        run: |
+          set -e
+          git config user.name "Freebuff"
+          git config user.email "noreply@freebuff.com"
+          base64 -d .github/tmp-pub/patch.b64 | gunzip | git apply --whitespace=nowarn
+          rm -rf .github/tmp-pub .github/workflows/tmp-pub-doc5.yml
+          git add -A
+          git commit -m "Documentazione: email in italiano e Turnstile sui moduli" -m "SECURITY.md, SUPABASE-SETUP.md e RESUME.md: template email italiani, Turnstile su newsletter/contatti/promemoria, prove e correzione errore reset password." -m "🤖 Generated with Freebuff
+          Co-Authored-By: Freebuff <noreply@freebuff.com>"
+          git push
