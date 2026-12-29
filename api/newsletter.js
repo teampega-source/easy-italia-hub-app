@@ -123,8 +123,10 @@ async function handleConfirm(req, res) {
   }
 
   if (RESEND_KEY) {
-    sendWelcome(sub.email, sub.name, sub.unsub_token, sub.lang).catch((e) => logError('nl-welcome', e));
-    notifyAdmin(sub.email, sub.name).catch((e) => logError('nl-admin', e));
+    try { await sendWelcome(sub.email, sub.name, sub.unsub_token, sub.lang); }
+    catch (e) { logError('nl-welcome', e); }
+    try { await notifyAdmin(sub.email, sub.name); }
+    catch (e) { logError('nl-admin', e); }
   }
 
   return redirect(res, '/conferma-newsletter?ok=1');
