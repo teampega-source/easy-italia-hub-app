@@ -47,7 +47,6 @@
   /* 4) Card hover arrow badge */ .card-img::after{font-size:0.8125rem}
   .problem-eyebrow{font-size:0.8125rem}
   .sol-eyebrow{font-size:0.8125rem}
-  /* Dichiarazione art. 50 Reg. UE 2024/1689: minuscola e sottovoce, ma sotto l'immagine e sempre visibile, non nei termini d'uso */ .ct-foto .eih-ai-gen{font-size:0.8125rem}
   .ct-av-more{font-size:0.8125rem}
   .ct-cities span{font-size:0.8125rem}
   .ct-milestone-top{font-size:0.8125rem}
@@ -87,7 +86,6 @@
   .demo-tag{font-size:0.8125rem}
   [data-page="corsi"] .lesson-done-badge{font-size:0.8125rem}
   [data-page="corsi"] .adv-card .premium-flag{font-size:0.8125rem}
-  [data-page="costruire-futuro"] .pag-foto .eih-ai-gen{font-size:0.8125rem}
   [data-page="cv-builder"] .cv-sec h3{font-size:0.8125rem}
   [data-page="cv-builder"] .cv-item-period{font-size:0.8125rem}
   [data-page="cv-builder"] .cv-tag{font-size:0.8125rem}
@@ -113,8 +111,6 @@
   .si-tag{font-size:0.8125rem}
   .si-sep{font-size:0.8125rem}
   .si-run{font-size:0.8125rem}
-  [data-page="italia-srilanka"] .pag-foto .eih-ai-gen{font-size:0.8125rem}
-  [data-page="lavoro-diritti"] .pag-foto .eih-ai-gen{font-size:0.8125rem}
   .svc-links a .ext{font-size:0.8125rem}
   .place-detail{font-size:0.8125rem}
   [data-page="mappa"] .near-out .di{font-size:0.8125rem}
@@ -125,6 +121,8 @@
   .ch-status{font-size:0.8125rem}
   .pf-col h4{font-size:0.8125rem}
   .pf-copy{font-size:0.8125rem}
+  .pf-ai{font-size:0.8125rem}
+  .footer-ai{font-size:0.8125rem}
   .pf-legal a{font-size:0.8125rem}
   [data-page="permesso-tracker"] .pt-chip .k{font-size:0.8125rem}
   [data-page="permesso-tracker"] .tl-dot{font-size:0.8125rem}

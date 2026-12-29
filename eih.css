@@ -306,6 +306,7 @@ footer{position:relative;z-index:1;margin-top:var(--sp-6);border-top:1px solid v
 .eih-visite-n{font-weight:600;color:var(--ink)}
 [data-theme="dark"] .eih-visite-n{color:var(--fg)}
 .footer-copy{font-size:var(--text-xs);color:var(--fg-muted);font-weight:300}
+.footer-ai{flex-basis:100%;margin:0;font-size:var(--text-xs);color:var(--fg-muted);font-weight:300}
 .footer-legal{display:flex;gap:var(--sp-2);flex-wrap:wrap}
 .footer-legal a{font-size:var(--text-xs);color:var(--fg-muted);text-decoration:none;transition:color var(--dur-micro)}
 .footer-legal a:hover{color:var(--ink)}
@@ -535,10 +536,9 @@ html[data-theme="dark"] .site-nav{background:#1c1916}
 
 /* ─── Contenuto generato dall'intelligenza artificiale ───────────────────
    L'articolo 50 del Regolamento (UE) 2024/1689 chiede che un contenuto
-   sintetico — una voce, un'immagine, un video che sembra reale — sia
-   dichiarato tale a chi lo guarda, in modo chiaro e riconoscibile: non
-   nascosto nei termini d'uso e non affidato al solo watermark tecnico.
-   Si mette accanto al contenuto, non a fondo pagina.
+   sintetico che sembra reale sia dichiarato tale a chi lo guarda.
+   Testo, video e voci hanno l'etichetta accanto; le immagini hanno la
+   dicitura nel piè di pagina (.footer-ai).
    Uso:  <p class="eih-ai-gen">Video generato con l'AI</p>              */
 .eih-ai-gen{display:inline-flex;align-items:center;gap:.4rem;margin:.5rem 0 0;
   padding:.3rem .7rem;border-radius:var(--radius-full,99px);

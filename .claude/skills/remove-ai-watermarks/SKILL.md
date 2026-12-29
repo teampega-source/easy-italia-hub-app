@@ -11,10 +11,10 @@ CLI Python per le filigrane di provenienza AI. Pacchetto su PyPI:
 
 ## Limite non negoziabile per questo repo
 
-Easy Italia Hub pubblica immagini generate con AI e le marca `data-ai-gen`,
-obbligo dell'art. 50 Reg. UE 2024/1689 (sanzioni fino a 15M€). **Sulle immagini
-l'etichetta resta sempre**: questa skill non si usa per toglierla, né per
-ripulire i metadati di un'immagine prima del deploy.
+Easy Italia Hub pubblica immagini generate con AI e le dichiara con la dicitura
+nel piè di pagina, obbligo dell'art. 50 Reg. UE 2024/1689 (sanzioni fino a
+15M€). **Sulle immagini la dicitura resta sempre**: questa skill non si usa per
+toglierla, né per ripulire i metadati di un'immagine prima del deploy.
 
 Video, voci sintetiche e ogni altro caso: **decide l'utente, volta per volta**.
 Chiedere prima di toccare qualsiasi filigrana su un media destinato al sito.
