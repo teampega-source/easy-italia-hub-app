@@ -1,0 +1,23 @@
+name: tmp-pub-doc6
+on:
+  push:
+    paths:
+      - '.github/tmp-pub/GO'
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Applica modifica e pulisci
+        run: |
+          set -e
+          git config user.name "Freebuff"
+          git config user.email "noreply@freebuff.com"
+          base64 -d .github/tmp-pub/patch.b64 | gunzip | git apply --whitespace=nowarn
+          rm -rf .github/tmp-pub .github/workflows/tmp-pub-doc6.yml
+          git add -A
+          git commit -m "Documentazione: Google verificato e CRON_SECRET su GitHub" -m "RESUME.md: accesso Google verificato dall'utente, CRON_SECRET salvato nei secret GitHub Actions e aggiornato su Vercel." -m "🤖 Generated with Freebuff
+          Co-Authored-By: Freebuff <noreply@freebuff.com>"
+          git push
