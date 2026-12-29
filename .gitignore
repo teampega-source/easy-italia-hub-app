@@ -18,5 +18,8 @@ node_modules
 !.claude/skills/
 scratchpad/
 
+# Output locale dello script dei template email Supabase
+supabase/email-templates/dist/
+
 # La coda dell'agente social: si rigenera ogni giorno, non si versiona.
 social/coda/

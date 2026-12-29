@@ -1,0 +1,1 @@
+{{ .Token }} යනු ඔබගේ සත්‍යාපන කේතයයි — Easy Italia Hub

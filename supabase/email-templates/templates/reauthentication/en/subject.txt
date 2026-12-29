@@ -1,0 +1,1 @@
+{{ .Token }} is your verification code — Easy Italia Hub
