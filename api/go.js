@@ -151,7 +151,7 @@ module.exports = function handler(req, res) {
 
   console.log('[go] to=' + to + ' from=' + (q.from || '-') + ' ip=' + clientIp(req));
   res.setHeader('Cache-Control', 'no-store');
-  res.statusCode = 301;
+  res.statusCode = 302;
   res.setHeader('Location', url);
   return res.end();
 };

@@ -13,14 +13,15 @@
      window.EIH_openConsent(); emette l'evento 'cookieConsentUpdated'
      così altri script possono reagire e caricarsi solo dopo consenso.
 
-   Il sito usa oggi SOLO storage tecnico (lingua, sessione, progressi):
-   nessun analytics/marketing è caricato. I toggle predispongono il
-   consenso per eventuali script futuri, che vanno gated su
-   window.EIH_CONSENT.analytics / .marketing === true.
+   Gli script analitici (es. GA4 in eih-misura.js) e gli eventuali pixel di
+   marketing vengono caricati solo dopo consenso esplicito tramite
+   window.EIH_CONSENT.analytics / .marketing === true. La scelta scade dopo
+   6 mesi (180 giorni), in linea con le indicazioni del Garante Privacy.
    ───────────────────────────────────────────────────────────── */
 (function () {
   'use strict';
   var KEY = 'eih-cookie-consent';
+  var MAX_AGE_MS = 180 * 24 * 60 * 60 * 1000; // 6 mesi
 
   function lang() {
     try { return (localStorage.getItem('eih-lang') || window.EIH_LANG || 'en').slice(0, 2); }
@@ -41,7 +42,11 @@
     if (!raw) return null;
     if (raw === 'all') return { analytics: true, marketing: true };
     if (raw === 'necessary') return { analytics: false, marketing: false };
-    try { var o = JSON.parse(raw); return { analytics: !!o.analytics, marketing: !!o.marketing }; }
+    try {
+      var o = JSON.parse(raw);
+      if (o && typeof o.ts === 'number' && Date.now() - o.ts > MAX_AGE_MS) return null;
+      return { analytics: !!o.analytics, marketing: !!o.marketing };
+    }
     catch (e) { return null; }
   }
 
@@ -72,8 +77,9 @@
     '.eih-consent-row{display:flex;gap:10px;flex-wrap:wrap}' +
     '.eih-consent-row button{flex:1 1 auto;min-height:42px;padding:.6rem 1rem;border-radius:99px;font-size:13px;' +
     'font-weight:600;cursor:pointer;border:1px solid transparent;font-family:inherit}' +
-    '.eih-c-all{background:linear-gradient(135deg,#6e747d,#8a909a);color:#0e0b06;border:none}' +
-    '.eih-c-nec,.eih-c-custom{background:transparent;color:#c4c9d1;border:1px solid rgba(138,144,154,.32)}' +
+    '.eih-c-all,.eih-c-nec{background:transparent;color:#e2e5ea;border:1px solid rgba(226,229,234,.45)}' +
+    '.eih-c-all:hover,.eih-c-nec:hover{background:rgba(226,229,234,.1)}' +
+    '.eih-c-custom{background:transparent;color:#c4c9d1;border:1px solid rgba(138,144,154,.32)}' +
     '.eih-consent-row button:focus-visible{outline:2px solid #8a909a;outline-offset:2px}' +
     '#eih-consent-panel h2{margin:0 0 12px;font-size:15px;font-weight:600;color:#e8ebf0}' +
     '.eih-cat{display:flex;align-items:flex-start;gap:12px;padding:10px 0;border-top:1px solid rgba(138,144,154,.14)}' +
@@ -171,9 +177,8 @@
   // Public: reopen the preferences from anywhere (e.g. a link in the footer).
   window.EIH_openConsent = openPanel;
 
-  // Cinque secondi di respiro: arrivare su una pagina e trovarsi subito
-  // addosso la richiesta cookie e la cosa piu invasiva che ci sia.
-  var RITARDO = 5000;
+  // Breve respiro (1.5s) senza perdere i rimbalzi rapidi e la misurazione.
+  var RITARDO = 1500;
 
   function boot() {
     if (readConsent()) return;              // prima visita → chiedi; poi footer link

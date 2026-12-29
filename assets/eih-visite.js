@@ -1,28 +1,26 @@
 /* eih-visite.js — contatore visite nel footer, dal vivo.
 
-   Il numero arriva da /api/visite (che deduplica per sessione lato server).
-   Il totale è una formula editoriale: base 3198 + 300 ogni settimana completata
-   dall'8 dicembre 2026 (mezzanotte di asia/colombo). Le visite reali restano
-   registrate in visite_giornaliere per i report, ma non entrano nel numero
-   pubblico: così il valore è prevedibile. Se la rete o l'API mancano, qui
-   rifacciamo lo stesso calcolo: il footer non mostra mai un errore.
+   Il numero arriva da /api/visite (deduplica per sessione lato server).
+   Dal 29/12/2026 somma una base storica congelata (3962) alle visite reali
+   registrate in visite_giornaliere: nessun incremento automatico settimanale.
+   Se la rete o l'API mancano, mostra l'ultimo valore in cache o la base
+   storica, così il footer non mostra mai un errore.
 
    La risposta dell'API viene tenuta in sessionStorage per 30 minuti
    (lo stesso arco della deduplica lato server): una chiamata a visita,
    non a ogni pagina. Zero cookie, zero dati personali lato client.
 
-   Le costanti qui sotto devono restare allineate a api/visite.mjs: sono la
-   stessa formula in due posti (il DB serve solo a contare le visite reali). */
+   BASE_STORICA deve restare allineata a api/visite.mjs. */
 (function () {
   'use strict';
   if (window.__eihVisite) return;
   window.__eihVisite = true;
 
-  var BASE = 3198;
-  var ALLA_SETTIMANA = 300;
-  var INIZIO = '2026-12-08'; // yyyy-mm-dd, fuso asia/colombo: la settimana parte da qui
+  var BASE_STORICA = 3962;
   var CACHE_MS = 30 * 60 * 1000;
   var CHIAVE = 'eih-visite';
+
+  var LOCALE = { it: 'it-IT', en: 'en-GB', si: 'si-LK', ta: 'ta-IN' };
 
   var ETICHETTA = {
     it: 'visite dal lancio',
@@ -38,15 +36,8 @@
     return ETICHETTA[l] ? l : 'en';
   }
 
-  /* Il numero "di formula": cresce anche se tutto il resto non risponde.
-     Settimane intere trascorse da mezzanotte del fuso della community: la
-     data qui sopra è già espressa in UTC+5:30, quindi non serve altro scarto.
-     3198 subito, 3498 dopo 7 giorni, 3798 dopo 14. */
-  function formula() {
-    var inizio = new Date(INIZIO + 'T00:00:00+05:30').getTime();
-    var giorni = Math.floor((Date.now() - inizio) / 86400000);
-    if (!(giorni >= 0)) giorni = 0;
-    return BASE + Math.floor(giorni / 7) * ALLA_SETTIMANA;
+  function fallback() {
+    return BASE_STORICA;
   }
 
   function leggiCache() {
@@ -77,7 +68,7 @@
       host.appendChild(box);
     }
     var nEl = box.querySelector('.eih-visite-n');
-    if (nEl) nEl.textContent = n.toLocaleString('it-IT');
+    if (nEl) nEl.textContent = n.toLocaleString(LOCALE[lingua()] || 'en-GB');
     return box;
   }
 
@@ -92,10 +83,9 @@
   });
 
   function avvia() {
-    // Istantaneo: la formula è sempre vera come minimo.
-    mostra(leggiCache() !== null ? leggiCache() : formula());
-
     var c = leggiCache();
+    mostra(c !== null ? c : fallback());
+
     if (c !== null) return; // risposta fresca in sessione: niente richiesta
 
     fetch('/api/visite')

@@ -45,6 +45,7 @@ try{if(localStorage.getItem("eih-si-bar-2")!=="off")document.documentElement.cla
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1"/>
 <meta name="author" content="Easy Italia Hub"/>
 <meta name="theme-color" content="#8a909a"/>
+<link rel="canonical" href="https://easyitaliahub.it/"/>
 
 <!-- seo:inizio — generato da scripts/dati-strutturati.mjs, non scrivere qui -->
 <link rel="alternate" hreflang="en" href="https://easyitaliahub.it/"/>
@@ -1162,7 +1163,7 @@ body.has-si-bar .hero,html.si-bar-on .hero{padding-top:var(--sp-4)}
     </div>
     <div class="newsletter-form">
       <div class="newsletter-row">
-        <input type="email" class="newsletter-input" id="nl-email" placeholder="nome@email.com" aria-label="Il tuo indirizzo email" autocomplete="email"/ data-no-tr/>
+        <input type="email" class="newsletter-input" id="nl-email" placeholder="nome@email.com" aria-label="Il tuo indirizzo email" autocomplete="email" data-no-tr/>
         <button class="newsletter-btn" onclick="subscribeNewsletter()" type="button" data-i18n="nl.btn">Iscriviti gratis</button>
       </div>
       <p class="newsletter-note" data-i18n="nl.note">Disdici in qualsiasi momento. Nessuna carta richiesta.</p>
@@ -1284,7 +1285,7 @@ body.has-si-bar .hero,html.si-bar-on .hero{padding-top:var(--sp-4)}
 <footer>
   <div class="footer-inner">
     <div class="footer-brand">
-      <a href="/" style="text-decoration:none;display:inline-block"><img src="/assets/img/logo-symbol.webp" alt="" style="height:80px;width:auto;display:block;margin-bottom:6px"><span style="display:block;font-family:'Clash Grotesk','Arial Black',Impact,sans-serif;font-size:13px;font-weight:900;color:#1a2744;letter-spacing:3px">EASY ITALIA HUB</span><span style="display:block;font-size:11px;color:#41506a;letter-spacing:3.5px;margin-top:3px">GUIDES · AI · COMMUNITY</span></a>
+      <a href="/" style="text-decoration:none;display:inline-block"><img src="/assets/img/logo-symbol.webp" alt="" style="height:80px;width:auto;display:block;margin-bottom:6px"><span style="display:block;font-family:'Clash Grotesk','Arial Black',Impact,sans-serif;font-size:13px;font-weight:900;color:var(--ink,#1a2744);letter-spacing:3px">EASY ITALIA HUB</span><span style="display:block;font-size:11px;color:var(--fg-secondary,#41506a);letter-spacing:3.5px;margin-top:3px">GUIDES · AI · COMMUNITY</span></a>
       <p class="footer-tag" data-i18n="footer.tag">Il punto di riferimento della comunità srilankese in Italia. Guide, AI multilingua, community e servizi — tutto in un unico posto.</p>
       <div class="footer-social" style="display:flex;gap:.75rem;margin-top:1rem">
         <a href="https://whatsapp.com/channel/0029VbDGIikE50Uc7ehitN38" aria-label="WhatsApp" style="color:var(--fg-secondary);display:flex;align-items:center;transition:color .2s" onmouseover="this.style.color='#25D366'" onmouseout="this.style.color=''" rel="noopener noreferrer" target="_blank">
@@ -1367,26 +1368,27 @@ body.has-si-bar .hero,html.si-bar-on .hero{padding-top:var(--sp-4)}
       <ul>
         <li><a href="/chi-siamo" data-i18n="footer.about">Chi siamo</a></li>
         <li><a href="/news" data-i18n="nav.news">News</a></li>
-        <li><button class="nav-login" style="padding:0" onclick="location.href='/sponsorizza'" data-i18n="footer.advertising">Pubblicità</button></li>
+        <li><a href="/sponsorizza" data-i18n="footer.advertising">Pubblicità</a></li>
         <li><a href="/contatti" data-i18n="footer.contact">Contatti</a></li>
       </ul>
     </div>
     <div class="footer-col">
       <h4 data-i18n="footer.account">Account</h4>
       <ul>
-        <li><button class="nav-login" style="padding:0" onclick="location.href='/registrati?mode=login'" data-i18n="nav.login">Accedi</button></li>
-        <li><button class="nav-login" style="padding:0" onclick="location.href='/registrati'" data-i18n="footer.register">Registrati</button></li>
+        <li><a href="/registrati?mode=login" data-i18n="nav.login">Accedi</a></li>
+        <li><a href="/registrati" data-i18n="footer.register">Registrati</a></li>
         
       </ul>
     </div>
   </div>
   <div class="footer-bottom">
-    <p class="footer-copy" data-i18n="footer.copy">© 2026 Easy Italia Hub S.r.l. Tutti i diritti riservati.</p>
+    <p class="footer-copy" data-i18n="footer.copy">© 2026 Easy Italia Hub. Tutti i diritti riservati.</p>
     <nav class="footer-legal" aria-label="Note legali">
       <a href="/privacy" data-i18n="footer.privacy">Privacy Policy</a>
       <a href="/cookie" data-i18n="footer.cookie">Cookie Policy</a>
       <a href="/termini" data-i18n="footer.terms">Termini di Servizio</a>
       <a href="/note-legali" data-i18n="footer.legal">Note legali</a>
+      <a href="#" onclick="if(window.EIH_openConsent)EIH_openConsent();return false" data-i18n="f.cookieprefs">Preferenze cookie</a>
     </nav>
   </div>
 </footer>
@@ -1401,14 +1403,14 @@ body.has-si-bar .hero,html.si-bar-on .hero{padding-top:var(--sp-4)}
       <h2 class="modal-title" id="auth-title" style="font-size:var(--text-xl)">Bentornato</h2>
       <p class="modal-sub" id="auth-sub">Accedi al tuo account Easy Italia Hub</p>
     </div>
-    <form onsubmit="event.preventDefault();eihSubmitAuth();return false;" style="display:flex;flex-direction:column;gap:var(--sp-2)">
+    <form id="auth-form" onsubmit="event.preventDefault();eihSubmitAuth();return false;" style="display:flex;flex-direction:column;gap:var(--sp-2)">
       <div id="name-field" style="display:none;flex-direction:column;gap:.4rem">
         <label for="auth-name" style="font-size:var(--text-xs);color:var(--fg-secondary);font-weight:500">Nome completo</label>
         <input id="auth-name" name="name" type="text" class="ch-in" style="min-height:42px" placeholder="Mario Rossi" autocomplete="name"/>
       </div>
       <div style="display:flex;flex-direction:column;gap:.4rem">
         <label for="auth-email" style="font-size:var(--text-xs);color:var(--fg-secondary);font-weight:500">Email</label>
-        <input id="auth-email" name="email" type="email" class="ch-in" style="min-height:42px" placeholder="nome@email.com" autocomplete="username" required/ data-no-tr/>
+        <input id="auth-email" name="email" type="email" class="ch-in" style="min-height:42px" placeholder="nome@email.com" autocomplete="username" required data-no-tr/>
       </div>
       <div style="display:flex;flex-direction:column;gap:.4rem">
         <label for="auth-pass" style="font-size:var(--text-xs);color:var(--fg-secondary);font-weight:500">Password</label>
