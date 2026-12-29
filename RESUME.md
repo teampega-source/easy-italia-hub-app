@@ -69,7 +69,7 @@ conto l'effetto sul posizionamento delle ricerche italiane.
 - **Voli Amadeus** — tralasciato per decisione utente (2/7). `api/flights.js` resta in demo; riattivabile con `AMADEUS_CLIENT_ID`/`AMADEUS_CLIENT_SECRET`.
 - **Stripe** — `abbonamenti.html` è vetrina; flusso reale richiede `STRIPE_SECRET_KEY` + `STRIPE_WEBHOOK_SECRET`.
 - **Ambiente di gestione** — `/gestione` (pagina statica `gestione.html`): login Supabase, tabella `admin_emails` (titolare: wasapeiris@gmail.com). Gestisce iscritti, visite, lavori, mercatino, forum, utenti, notizie e collaboratori. Migration-016.
-- **Supabase, da completare (dati dell'utente):** Google OAuth (attivo; da provare con un account Google reale), secret GitHub Actions `CRON_SECRET` per la newsletter del lunedì, credenziali n8n aggiornate al nuovo progetto.
+- **Supabase, da completare (dati dell'utente):** credenziali n8n aggiornate al nuovo progetto. Google OAuth verificato dall'utente il 29/12/2026. `CRON_SECRET` salvato nei secret GitHub Actions e aggiornato su Vercel il 29/12/2026 (workflow newsletter del lunedì pronto).
 
 ## Note ambiente
 - Preview locale: `npx serve . -l 3000` dalla root.
