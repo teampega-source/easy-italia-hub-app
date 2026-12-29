@@ -1,32 +1,27 @@
 name: tmp-pub-ai
 on:
   push:
-    paths:
-      - '.github/workflows/tmp-pub-ai.yml'
+    branches: [main]
+    paths: ['.github/workflows/tmp-pub-ai.yml']
 permissions:
   contents: write
 jobs:
-  pub:
+  apply:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - name: Scarica, verifica, applica
+      - name: Applica modifiche
         run: |
-          curl -fsSL -o /tmp/x.zip 'https://zgreknijkisqfrfattgn.supabase.co/storage/v1/object/public/tmp-pub-ai/eih-ai.zip'
-          echo '7307f421dd182aaf5249253827ba8975679a316926a37011a563261e9871ace3  /tmp/x.zip' | sha256sum -c -
-          unzip -o /tmp/x.zip -d .
+          set -e
+          curl -fsSL --retry 3 -o /tmp/eih-ai.zip 'https://zgreknijkisqfrfattgn.supabase.co/storage/v1/object/public/tmp-pub-ai/eih-ai.zip'
+          echo "7307f421dd182aaf5249253827ba8975679a316926a37011a563261e9871ace3  /tmp/eih-ai.zip" | sha256sum -c -
+          unzip -o /tmp/eih-ai.zip -d .
           git config user.name 'github_inclip-kisser'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -A
-          git diff --cached --quiet || git commit -m "Etichetta AI breve e piccola sotto le immagini
-
-🤖 Generated with Freebuff
-Co-Authored-By: Freebuff <noreply@freebuff.com>"
+          git commit -m 'Etichetta AI breve e piccola sotto le immagini' -m 'Usa la scritta breve con AI, in caratteri piccoli sotto le immagini, in tutte e quattro le lingue. Aggiorna la cache del service worker.' -m '🤖 Generated with Freebuff' -m 'Co-Authored-By: Freebuff <noreply@freebuff.com>'
           git push
-      - name: Rimuove il workflow
-        run: |
           git rm .github/workflows/tmp-pub-ai.yml
-          git commit -m "Rimuove workflow temporaneo pubblicazione AI" || true
+          git commit -m 'Rimuove file temporanei pubblicazione' -m '🤖 Generated with Freebuff' -m 'Co-Authored-By: Freebuff <noreply@freebuff.com>'
           git push
