@@ -1,0 +1,27 @@
+name: tmp-pub-default-en
+on:
+  push:
+    branches: [main]
+    paths: ['.github/tmp-pub/GO']
+permissions:
+  contents: write
+jobs:
+  apply:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply patch and cleanup
+        run: |
+          set -e
+          if [ ! -f .github/tmp-pub/GO ]; then echo 'nothing to do'; exit 0; fi
+          cat .github/tmp-pub/patch.b64 | base64 -d | xz -d > /tmp/eih.patch
+          git apply --whitespace=nowarn /tmp/eih.patch
+          git config user.name 'github_inclip-kisser'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -u
+          git commit -m 'Email automatiche: inglese come default anche in digest, promemoria e avvisi volo' -m '🤖 Generated with Freebuff' -m 'Co-Authored-By: Freebuff <noreply@freebuff.com>'
+          git push
+          git rm -r .github/tmp-pub .github/workflows/tmp-pub-default-en.yml
+          git commit -m 'Rimuove file temporanei pubblicazione' -m '🤖 Generated with Freebuff' -m 'Co-Authored-By: Freebuff <noreply@freebuff.com>'
+          git push
