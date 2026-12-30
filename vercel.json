@@ -817,6 +817,10 @@
   ],
   "rewrites": [
     {
+      "source": "/((?!api/|assets/|\\.well-known/|manutenzione|.*\\.[^/]*$).*)",
+      "destination": "/manutenzione.html"
+    },
+    {
       "source": "/(si|ta)/subscriptions",
       "destination": "/abbonamenti"
     },

@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Scheduled maintenance — Easy Italia Hub</title>
+<meta name="description" content="Easy Italia Hub is temporarily unavailable for scheduled maintenance. We will be back soon.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#14100c">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://api.fontshare.com">
+<link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=clash-grotesk@500,600&f[]=satoshi@400,500,600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;600&family=Noto+Sans+Tamil:wght@400;600&display=swap">
+<style>
+:root{
+  --bg:#120e0a;
+  --cream:#f7f1e6;
+  --ink:#1b130a;
+  --gold:#edca92;
+  --gold-2:#c6954f;
+  --muted:#c9bcab;
+  --dim:#9a8d7e;
+  --line:rgba(240,216,178,.14);
+  --font-display:'Clash Grotesk','Noto Sans Sinhala','Noto Sans Tamil',system-ui,sans-serif;
+  --font-body:'Satoshi','Noto Sans Sinhala','Noto Sans Tamil',system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  position:relative;
+  min-height:100vh;min-height:100svh;
+  display:flex;flex-direction:column;
+  background:var(--bg);color:var(--cream);
+  font-family:var(--font-body);
+  overflow-x:hidden;-webkit-font-smoothing:antialiased;
+}
+a{color:inherit}
+
+/* ── Sfondo: luci calde, griglia discreta, grana ── */
+.scene{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;
+  background:
+    radial-gradient(900px 640px at 8% -8%, rgba(196,138,63,.26), transparent 62%),
+    radial-gradient(820px 620px at 96% 4%, rgba(136,44,68,.30), transparent 64%),
+    radial-gradient(900px 700px at 50% 116%, rgba(31,92,70,.26), transparent 64%),
+    linear-gradient(168deg,#201811 0%,#15100c 52%,#0e0b08 100%)}
+.scene::before{content:"";position:absolute;inset:0;
+  background-image:
+    linear-gradient(rgba(240,214,170,.055) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(240,214,170,.055) 1px,transparent 1px);
+  background-size:72px 72px;
+  -webkit-mask-image:radial-gradient(ellipse 72% 62% at 50% 44%,#000 15%,transparent 76%);
+  mask-image:radial-gradient(ellipse 72% 62% at 50% 44%,#000 15%,transparent 76%)}
+.scene::after{content:"";position:absolute;inset:0;opacity:.5;mix-blend-mode:soft-light;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.35'/%3E%3C/svg%3E")}
+.orb{position:absolute;border-radius:50%;filter:blur(52px);opacity:.5;will-change:transform}
+.orb-a{width:430px;height:430px;left:-130px;top:-150px;background:radial-gradient(circle at 35% 35%,#d9a25a,transparent 68%);animation:drift-a 24s ease-in-out infinite alternate}
+.orb-b{width:500px;height:500px;right:-180px;top:-80px;background:radial-gradient(circle at 60% 40%,#9c3552,transparent 68%);animation:drift-b 28s ease-in-out infinite alternate}
+.orb-c{width:540px;height:540px;left:32%;bottom:-330px;background:radial-gradient(circle at 50% 40%,#2f7a5e,transparent 68%);animation:drift-c 32s ease-in-out infinite alternate}
+.halo{position:absolute;left:50%;top:52%;width:min(1100px,150vw);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:1px solid rgba(240,214,170,.055)}
+.halo::after{content:"";position:absolute;inset:16%;border-radius:50%;border:1px solid rgba(240,214,170,.05)}
+
+/* ── Testata ── */
+.top{width:100%;max-width:1160px;margin:0 auto;padding:26px clamp(18px,4vw,40px) 0;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.brand{display:inline-flex;align-items:center;gap:12px;min-width:0}
+.brand-mark{width:44px;height:44px;border-radius:50%;background:#fff;overflow:hidden;flex:none;display:grid;place-items:center;
+  box-shadow:0 8px 24px rgba(0,0,0,.4),0 0 0 1px rgba(255,255,255,.22)}
+.brand-mark img{width:112%;height:112%;object-fit:contain;display:block}
+.brand-txt{font-family:var(--font-display);font-weight:600;font-size:1.08rem;letter-spacing:-.01em;color:#f8f2e7;white-space:nowrap}
+.brand-txt em{font-style:normal;color:var(--gold)}
+.langs{display:inline-flex;align-items:center;gap:2px;padding:3px;border:1px solid var(--line);border-radius:999px;background:rgba(255,248,236,.045)}
+.langs button{appearance:none;border:0;background:transparent;color:var(--muted);font:inherit;font-size:.84rem;font-weight:500;line-height:1;min-height:40px;padding:0 .9rem;border-radius:999px;cursor:pointer;transition:color .2s,background .2s}
+.langs button:hover{color:var(--cream)}
+.langs button[aria-pressed="true"]{background:linear-gradient(135deg,#f0d09b,#c6954f);color:var(--ink);font-weight:600;box-shadow:0 4px 14px rgba(198,149,79,.28)}
+.langs button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+/* ── Riquadro centrale ── */
+main{flex:1;display:grid;place-items:center;padding:clamp(26px,5vh,52px) clamp(16px,4vw,40px) clamp(22px,4vh,40px)}
+.card{position:relative;width:min(730px,100%);text-align:center;
+  padding:clamp(34px,5.6vw,58px) clamp(22px,5vw,58px) clamp(30px,5vw,50px);
+  border-radius:32px;border:1px solid var(--line);
+  background:
+    radial-gradient(520px 230px at 50% 0%, rgba(226,180,110,.15), transparent 72%),
+    linear-gradient(180deg, rgba(46,36,26,.9) 0%, rgba(27,21,15,.93) 100%);
+  box-shadow:0 44px 110px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,244,224,.06), 0 0 0 1px rgba(0,0,0,.25);
+  animation:rise .9s cubic-bezier(0,0,.2,1) both}
+.card::before{content:"";position:absolute;left:12%;right:12%;top:-1px;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(237,202,146,.8),transparent)}
+
+.emblem{position:relative;width:124px;height:124px;margin:0 auto 26px;display:grid;place-items:center}
+.emblem::before{content:"";position:absolute;inset:0;border-radius:50%;
+  background:conic-gradient(from 0deg, transparent 0deg, rgba(237,202,146,0) 35deg, #edca92 150deg, rgba(237,202,146,0) 250deg, transparent 360deg);
+  -webkit-mask:radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
+  mask:radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
+  animation:spin 7s linear infinite}
+.emblem::after{content:"";position:absolute;inset:-9px;border-radius:50%;border:1px dashed rgba(237,202,146,.24);animation:spin 46s linear infinite reverse}
+.emblem-core{position:relative;width:96px;height:96px;border-radius:50%;background:#fff;overflow:hidden;display:grid;place-items:center;
+  box-shadow:0 14px 36px rgba(0,0,0,.45), 0 0 0 4px rgba(237,202,146,.1), 0 0 46px rgba(213,162,92,.28)}
+.emblem-core img{width:112%;height:112%;object-fit:contain;display:block}
+
+.eyebrow{display:inline-flex;align-items:center;justify-content:center;gap:12px;font-size:.8125rem;font-weight:500;letter-spacing:.26em;text-transform:uppercase;color:var(--gold)}
+.eyebrow::before,.eyebrow::after{content:"";width:26px;height:1px;background:linear-gradient(90deg,transparent,currentColor);opacity:.75}
+.eyebrow::after{transform:scaleX(-1)}
+html[lang="si"] .eyebrow,html[lang="ta"] .eyebrow{letter-spacing:.06em;text-transform:none}
+
+h1{margin-top:16px;font-family:var(--font-display);font-weight:600;font-size:clamp(2.45rem,7vw,4.35rem);line-height:1.02;letter-spacing:-.035em;
+  padding-bottom:.06em;
+  background:linear-gradient(180deg,#fffaf0 8%,#f5e4c5 48%,#d9aa63 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;text-wrap:balance}
+html[lang="si"] h1,html[lang="ta"] h1{font-size:clamp(1.85rem,5vw,3rem);line-height:1.35;letter-spacing:0;padding:.1em 0 .1em}
+
+.lead{margin:20px auto 0;max-width:48ch;font-size:clamp(.98rem,1.25vw,1.06rem);line-height:1.72;color:var(--muted);text-wrap:pretty}
+html[lang="si"] .lead,html[lang="ta"] .lead{line-height:1.95;max-width:52ch}
+
+.status{margin:30px auto 0;max-width:390px}
+.track{position:relative;height:4px;border-radius:999px;background:rgba(247,238,224,.09);overflow:hidden}
+.track span{position:absolute;top:0;bottom:0;left:0;width:42%;border-radius:inherit;
+  background:linear-gradient(90deg,rgba(237,202,146,0),#edca92 35%,#fff3dc 55%,#c99552 80%,rgba(201,149,82,0));
+  animation:slide 2.2s cubic-bezier(.45,0,.25,1) infinite}
+.status-txt{margin-top:12px;display:inline-flex;align-items:center;justify-content:center;gap:9px;font-size:.85rem;font-weight:500;letter-spacing:.02em;color:#dccfbc}
+.dot{position:relative;width:7px;height:7px;border-radius:50%;background:var(--gold);flex:none}
+.dot::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:1px solid rgba(237,202,146,.55);animation:ping 1.9s ease-out infinite}
+
+.pillars{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:28px auto 0;padding-top:26px;border-top:1px solid rgba(247,238,224,.08);max-width:540px}
+.pillars li{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;border:1px solid rgba(247,238,224,.09);background:rgba(247,238,224,.035);font-size:.84rem;color:#d8cbb8}
+.pillars svg{width:15px;height:15px;fill:none;stroke:var(--gold);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+.help{margin:26px auto 0;max-width:46ch;font-size:.9rem;line-height:1.65;color:var(--dim)}
+html[lang="si"] .help,html[lang="ta"] .help{line-height:1.9}
+.actions{margin-top:18px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.cta{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:.8rem 1.7rem;border-radius:999px;text-decoration:none;
+  font-size:.95rem;font-weight:600;color:var(--ink);
+  background:linear-gradient(135deg,#f0d09b 0%,#d2a05b 100%);
+  box-shadow:0 12px 34px rgba(196,147,79,.28), inset 0 1px 0 rgba(255,255,255,.4);
+  transition:transform .25s cubic-bezier(.16,1,.3,1),box-shadow .25s,filter .25s}
+.cta:hover{transform:translateY(-2px);box-shadow:0 18px 44px rgba(196,147,79,.36);filter:brightness(1.04)}
+.cta:active{transform:scale(.98)}
+.cta:focus-visible{outline:2px solid #f7e3c1;outline-offset:4px}
+.cta svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.mail{font-size:.84rem;color:var(--dim);text-decoration:none;border-bottom:1px solid transparent;transition:color .2s,border-color .2s}
+.mail:hover{color:var(--muted);border-color:rgba(247,238,224,.25)}
+.mail:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:4px}
+
+.foot{width:100%;max-width:1160px;margin:0 auto;padding:8px clamp(18px,4vw,40px) 30px;display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;color:#93877a;font-size:.8125rem;line-height:1.65}
+.foot strong{color:#bcaf9c;font-weight:500}
+
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes slide{0%{transform:translateX(-110%)}100%{transform:translateX(260%)}}
+@keyframes ping{0%{transform:scale(.6);opacity:.9}80%,100%{transform:scale(1.9);opacity:0}}
+@keyframes drift-a{to{transform:translate3d(60px,46px,0) scale(1.08)}}
+@keyframes drift-b{to{transform:translate3d(-54px,60px,0) scale(1.1)}}
+@keyframes drift-c{to{transform:translate3d(40px,-56px,0) scale(1.06)}}
+
+@media(max-width:560px){
+  .top{padding-top:18px;gap:12px}
+  .brand-txt{font-size:1rem}
+  .langs{order:3;width:100%;justify-content:space-between}
+  .langs button{flex:1;min-height:44px;padding:0 .5rem}
+  .card{border-radius:26px}
+  .emblem{width:108px;height:108px;margin-bottom:22px}
+  .emblem-core{width:84px;height:84px}
+  .pillars{gap:8px}
+  .pillars li{padding:7px 12px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .track span{left:29%;transform:none;opacity:.85}
+}
+</style>
+</head>
+<body>
+
+<div class="scene" aria-hidden="true">
+  <span class="orb orb-a"></span>
+  <span class="orb orb-b"></span>
+  <span class="orb orb-c"></span>
+  <span class="halo"></span>
+</div>
+
+<header class="top">
+  <div class="brand">
+    <span class="brand-mark"><img src="/assets/img/logo-symbol.webp" alt="" width="44" height="44"></span>
+    <span class="brand-txt">Easy <em>Italia</em> Hub</span>
+  </div>
+  <nav class="langs" aria-label="Language">
+    <button type="button" data-lang="it" aria-label="Italiano" aria-pressed="false">IT</button>
+    <button type="button" data-lang="en" aria-label="English" aria-pressed="true">EN</button>
+    <button type="button" data-lang="si" aria-label="සිංහල" aria-pressed="false">සිංහල</button>
+    <button type="button" data-lang="ta" aria-label="தமிழ்" aria-pressed="false">தமிழ்</button>
+  </nav>
+</header>
+
+<main>
+  <section class="card" aria-labelledby="mt-titolo">
+    <div class="emblem" aria-hidden="true">
+      <span class="emblem-core"><img src="/assets/img/logo-symbol.webp" alt="" width="96" height="96"></span>
+    </div>
+
+    <p class="eyebrow" data-t="eyebrow">Scheduled maintenance</p>
+    <h1 id="mt-titolo" data-t="h1">We'll be back soon.</h1>
+    <p class="lead" data-t="lead">We are updating Easy Italia Hub to make it faster and clearer. The site is temporarily unavailable: please come back in a little while. Thank you for your patience.</p>
+
+    <div class="status">
+      <div class="track" aria-hidden="true"><span></span></div>
+      <p class="status-txt"><span class="dot" aria-hidden="true"></span><span role="status" data-t="status">Update in progress</span></p>
+    </div>
+
+    <ul class="pillars">
+      <li>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+        <span data-t="pill1">Guides</span>
+      </li>
+      <li>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8z"/></svg>
+        <span data-t="pill2">AI Assistant</span>
+      </li>
+      <li>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span data-t="pill3">Community</span>
+      </li>
+    </ul>
+
+    <p class="help" data-t="help">Do you have a question? Write to us: we will reply as soon as we can.</p>
+    <div class="actions">
+      <a class="cta" href="mailto:info@easyitaliahub.it">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 6-10 7L2 6"/></svg>
+        <span data-t="cta">Write to us</span>
+      </a>
+      <a class="mail" href="mailto:info@easyitaliahub.it">info@easyitaliahub.it</a>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <p><strong>© <span id="year">2026</span> Easy Italia Hub</strong></p>
+  <p data-t="foot">Guides, AI assistant and community for the Sri Lankan community in Italy.</p>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+  var COPY = {
+    en: {
+      title: "Scheduled maintenance — Easy Italia Hub",
+      eyebrow: "Scheduled maintenance",
+      h1: "We'll be back soon.",
+      lead: "We are updating Easy Italia Hub to make it faster and clearer. The site is temporarily unavailable: please come back in a little while. Thank you for your patience.",
+      status: "Update in progress",
+      pill1: "Guides",
+      pill2: "AI Assistant",
+      pill3: "Community",
+      help: "Do you have a question? Write to us: we will reply as soon as we can.",
+      cta: "Write to us",
+      foot: "Guides, AI assistant and community for the Sri Lankan community in Italy."
+    },
+    it: {
+      title: "Manutenzione programmata — Easy Italia Hub",
+      eyebrow: "Manutenzione programmata",
+      h1: "Torniamo presto.",
+      lead: "Stiamo aggiornando Easy Italia Hub per renderlo più veloce e più chiaro. Il sito è temporaneamente non disponibile: torna a trovarci tra poco. Grazie per la pazienza.",
+      status: "Aggiornamento in corso",
+      pill1: "Guide",
+      pill2: "Assistente AI",
+      pill3: "Community",
+      help: "Hai una domanda? Scrivici: ti rispondiamo appena possibile.",
+      cta: "Scrivici",
+      foot: "Guide, assistente AI e community per la comunità srilankese in Italia."
+    },
+    si: {
+      title: "නියමිත නඩත්තුව — Easy Italia Hub",
+      eyebrow: "නියමිත නඩත්තුව",
+      h1: "අපි ඉක්මනින්ම නැවත එමු.",
+      lead: "Easy Italia Hub වේගවත් හා වඩා පැහැදිලි කිරීමට අපි එය යාවත්කාලීන කරමින් සිටිමු. වෙබ් අඩවිය තාවකාලිකව නොමැත: මද වේලාවකින් නැවත පැමිණෙන්න. ඉවසීම පිළිබඳව ස්තූතියි.",
+      status: "යාවත්කාලීන කිරීම සිදුවෙමින් පවතී",
+      pill1: "මාර්ගෝපදේශ",
+      pill2: "AI සහායක",
+      pill3: "ප්‍රජාව",
+      help: "ප්‍රශ්නයක් තිබේද? අපට ලියන්න: හැකි ඉක්මනින් අපි පිළිතුරු දෙන්නෙමු.",
+      cta: "අපට ලියන්න",
+      foot: "ඉතාලියේ ශ්‍රී ලාංකික ප්‍රජාව සඳහා මාර්ගෝපදේශ, AI සහායක සහ ප්‍රජාව."
+    },
+    ta: {
+      title: "திட்டமிட்ட பராமரிப்பு — Easy Italia Hub",
+      eyebrow: "திட்டமிட்ட பராமரிப்பு",
+      h1: "விரைவில் மீண்டும் வருகிறோம்.",
+      lead: "Easy Italia Hub-ஐ விரைவாகவும் தெளிவாகவும் மாற்ற நாங்கள் புதுப்பிக்கிறோம். இந்த தளம் தற்காலிகமாக கிடைக்கவில்லை: சிறிது நேரத்தில் மீண்டும் வாருங்கள். பொறுமைக்கு நன்றி.",
+      status: "புதுப்பிப்பு நடைபெறுகிறது",
+      pill1: "வழிகாட்டிகள்",
+      pill2: "AI உதவியாளர்",
+      pill3: "சமூகம்",
+      help: "கேள்வி உள்ளதா? எங்களுக்கு எழுதுங்கள்: முடிந்தவரை விரைவாக பதிலளிப்போம்.",
+      cta: "எங்களுக்கு எழுதுங்கள்",
+      foot: "இத்தாலியில் இலங்கை சமூகத்திற்கான வழிகாட்டிகள், AI உதவியாளர் மற்றும் சமூகம்."
+    }
+  };
+
+  var lang = (function () {
+    var m = location.pathname.match(/^\/(it|en|si|ta)(\/|$)/);
+    if (m) return m[1];
+    try {
+      if (localStorage.getItem('eih-lang-scelta')) {
+        var s = localStorage.getItem('eih-lang');
+        if (COPY[s]) return s;
+      }
+    } catch (e) {}
+    return 'en';
+  })();
+
+  var btns = document.querySelectorAll('.langs button');
+  function apply(l) {
+    if (!COPY[l]) l = 'en';
+    var c = COPY[l];
+    document.documentElement.lang = l;
+    document.title = c.title;
+    var els = document.querySelectorAll('[data-t]');
+    for (var i = 0; i < els.length; i++) {
+      var k = els[i].getAttribute('data-t');
+      if (c[k]) els[i].textContent = c[k];
+    }
+    for (var j = 0; j < btns.length; j++) {
+      btns[j].setAttribute('aria-pressed', btns[j].getAttribute('data-lang') === l ? 'true' : 'false');
+    }
+  }
+
+  for (var i = 0; i < btns.length; i++) {
+    btns[i].addEventListener('click', function () {
+      var l = this.getAttribute('data-lang');
+      apply(l);
+      try {
+        localStorage.setItem('eih-lang', l);
+        localStorage.setItem('eih-lang-scelta', '1');
+      } catch (e) {}
+    });
+  }
+
+  apply(lang);
+  var y = document.getElementById('year');
+  if (y) y.textContent = String(new Date().getFullYear());
+})();
+</script>
+</body>
+</html>

@@ -16,7 +16,7 @@ import sys
 RADICE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASE = 'https://easyitaliahub.it'
 # pagine che di proposito restano fuori dalla mappa e non sono indicizzabili
-FUORI = {'404', 'offline', 'media-kit-atena', 'conferma-newsletter'}
+FUORI = {'404', 'offline', 'manutenzione', 'media-kit-atena', 'conferma-newsletter'}
 
 
 def main():
