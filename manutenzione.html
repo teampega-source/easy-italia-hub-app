@@ -298,9 +298,14 @@ html[lang="si"] .help,html[lang="ta"] .help{line-height:1.9}
     }
   };
 
+  var fromQuery = false;
   var lang = (function () {
     var m = location.pathname.match(/^\/(it|en|si|ta)(\/|$)/);
     if (m) return m[1];
+    try {
+      var q = new URLSearchParams(location.search).get('lang');
+      if (q && COPY[q]) { fromQuery = true; return q; }
+    } catch (e) {}
     try {
       if (localStorage.getItem('eih-lang-scelta')) {
         var s = localStorage.getItem('eih-lang');
@@ -338,6 +343,13 @@ html[lang="si"] .help,html[lang="ta"] .help{line-height:1.9}
   }
 
   apply(lang);
+  if (fromQuery) {
+    try {
+      localStorage.setItem('eih-lang', lang);
+      localStorage.setItem('eih-lang-scelta', '1');
+    } catch (e) {}
+    try { history.replaceState(null, '', location.pathname); } catch (e) {}
+  }
   var y = document.getElementById('year');
   if (y) y.textContent = String(new Date().getFullYear());
 })();

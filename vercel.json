@@ -25,6 +25,366 @@
       "permanent": true
     },
     {
+      "source": "/",
+      "destination": "/manutenzione",
+      "permanent": false
+    },
+    {
+      "source": "/it",
+      "destination": "/manutenzione?lang=it",
+      "permanent": false
+    },
+    {
+      "source": "/it/:path*",
+      "destination": "/manutenzione?lang=it",
+      "permanent": false
+    },
+    {
+      "source": "/si",
+      "destination": "/manutenzione?lang=si",
+      "permanent": false
+    },
+    {
+      "source": "/si/:path*",
+      "destination": "/manutenzione?lang=si",
+      "permanent": false
+    },
+    {
+      "source": "/ta",
+      "destination": "/manutenzione?lang=ta",
+      "permanent": false
+    },
+    {
+      "source": "/ta/:path*",
+      "destination": "/manutenzione?lang=ta",
+      "permanent": false
+    },
+    {
+      "source": "/abbonamenti",
+      "destination": "/manutenzione",
+      "permanent": false
+    },
+    {
+      "source": "/academy",
+      "destination": "/manutenzione",
+      "permanent": false
+    },
+    {
+      "source": "/ai-teacher",
+      "destination": "/manutenzione",
+      "permanent": false
+    },
+    {
+      "source": "/assegno-unico",
+      "destination": "/manutenzione",
+      "permanent": false
+    },
+    {
+      "source": "/associazioni",
+      "destination": "/manutenzione",
+      "permanent": false
+    },
+    {
+      "source": "/benvenuta",
+      "destination": "/manutenzione",
+      "permanent": false
+    },
+    {
+      "source": "/calendario",
+      "destination": "/manutenzione",
+      "permanent": false
+    },
+    {
+      "source": "/calendario-2027",
+      "destination": "/manutenzione",
+      "permanent": false
+    },
+    {
+      "source": "/cargo",
+      "destination": "/manutenzione",
+      "permanent": false
+    },
+    {
+      "source": "/cerca",
+      "destination": "/manutenzione",
+      "permanent": false
+    },
+    {
+      "source": "/certificazioni",
+      "destination": "/manutenzione",
+      "permanent": false
+    },
+    {
+      "source": "/chi-siamo",
+      "destination": "/manutenzione",
+      "permanent": false
+    },
+    {
+      "source": "/community",
+      "destination": "/manutenzione",
+      "permanent": false
+    },
+    {
+      "source": "/conferma-newsletter",
+      "destination": "/manutenzione",
+      "permanent": false
+    },
+    {
+      "source": "/contatti",
+      "destination": "/manutenzione",
+      "permanent": false
+    },
+    {
+      "source": "/cookie",
+      "destination": "/manutenzione",
+      "permanent": false
+    },
+    {
+      "source": "/corsi",
+      "destination": "/manutenzione",
+      "permanent": false
+    },
+    {
+      "source": "/costruire-futuro",
+      "destination": "/manutenzione",
+      "permanent": false
+    },
+    {
+      "source": "/cv-builder",
+      "destination": "/manutenzione",
+      "permanent": false
+    },
+    {
+      "source": "/dashboard",
+      "destination": "/manutenzione",
+      "permanent": false
+    },
+    {
+      "source": "/diritti-inps",
+      "destination": "/manutenzione",
+      "permanent": false
+    },
+    {
+      "source": "/dizionario-medico",
+      "destination": "/manutenzione",
+      "permanent": false
+    },
+    {
+      "source": "/documenti",
+      "destination": "/manutenzione",
+      "permanent": false
+    },
+    {
+      "source": "/emergenze",
+      "destination": "/manutenzione",
+      "permanent": false
+    },
+    {
+      "source": "/esame",
+      "destination": "/manutenzione",
+      "permanent": false
+    },
+    {
+      "source": "/fisco",
+      "destination": "/manutenzione",
+      "permanent": false
+    },
+    {
+      "source": "/forum",
+      "destination": "/manutenzione",
+      "permanent": false
+    },
+    {
+      "source": "/gestione",
+      "destination": "/manutenzione",
+      "permanent": false
+    },
+    {
+      "source": "/guida-conti",
+      "destination": "/manutenzione",
+      "permanent": false
+    },
+    {
+      "source": "/guida-ssn",
+      "destination": "/manutenzione",
+      "permanent": false
+    },
+    {
+      "source": "/guide",
+      "destination": "/manutenzione",
+      "permanent": false
+    },
+    {
+      "source": "/housing",
+      "destination": "/manutenzione",
+      "permanent": false
+    },
+    {
+      "source": "/index",
+      "destination": "/manutenzione",
+      "permanent": false
+    },
+    {
+      "source": "/italia-srilanka",
+      "destination": "/manutenzione",
+      "permanent": false
+    },
+    {
+      "source": "/lavoro",
+      "destination": "/manutenzione",
+      "permanent": false
+    },
+    {
+      "source": "/lavoro-diritti",
+      "destination": "/manutenzione",
+      "permanent": false
+    },
+    {
+      "source": "/mappa",
+      "destination": "/manutenzione",
+      "permanent": false
+    },
+    {
+      "source": "/mercatino",
+      "destination": "/manutenzione",
+      "permanent": false
+    },
+    {
+      "source": "/moduli",
+      "destination": "/manutenzione",
+      "permanent": false
+    },
+    {
+      "source": "/money-transfer",
+      "destination": "/manutenzione",
+      "permanent": false
+    },
+    {
+      "source": "/news",
+      "destination": "/manutenzione",
+      "permanent": false
+    },
+    {
+      "source": "/note-legali",
+      "destination": "/manutenzione",
+      "permanent": false
+    },
+    {
+      "source": "/opportunita",
+      "destination": "/manutenzione",
+      "permanent": false
+    },
+    {
+      "source": "/patente",
+      "destination": "/manutenzione",
+      "permanent": false
+    },
+    {
+      "source": "/percorso",
+      "destination": "/manutenzione",
+      "permanent": false
+    },
+    {
+      "source": "/permesso-tracker",
+      "destination": "/manutenzione",
+      "permanent": false
+    },
+    {
+      "source": "/podcast",
+      "destination": "/manutenzione",
+      "permanent": false
+    },
+    {
+      "source": "/privacy",
+      "destination": "/manutenzione",
+      "permanent": false
+    },
+    {
+      "source": "/professionisti",
+      "destination": "/manutenzione",
+      "permanent": false
+    },
+    {
+      "source": "/profili",
+      "destination": "/manutenzione",
+      "permanent": false
+    },
+    {
+      "source": "/registrati",
+      "destination": "/manutenzione",
+      "permanent": false
+    },
+    {
+      "source": "/reimposta-password",
+      "destination": "/manutenzione",
+      "permanent": false
+    },
+    {
+      "source": "/rete",
+      "destination": "/manutenzione",
+      "permanent": false
+    },
+    {
+      "source": "/ricongiungimento",
+      "destination": "/manutenzione",
+      "permanent": false
+    },
+    {
+      "source": "/riconoscimento-titoli",
+      "destination": "/manutenzione",
+      "permanent": false
+    },
+    {
+      "source": "/scuola",
+      "destination": "/manutenzione",
+      "permanent": false
+    },
+    {
+      "source": "/servizi",
+      "destination": "/manutenzione",
+      "permanent": false
+    },
+    {
+      "source": "/sponsorizza",
+      "destination": "/manutenzione",
+      "permanent": false
+    },
+    {
+      "source": "/srilankadirectory",
+      "destination": "/manutenzione",
+      "permanent": false
+    },
+    {
+      "source": "/termini",
+      "destination": "/manutenzione",
+      "permanent": false
+    },
+    {
+      "source": "/traduci",
+      "destination": "/manutenzione",
+      "permanent": false
+    },
+    {
+      "source": "/travel-sri-lanka",
+      "destination": "/manutenzione",
+      "permanent": false
+    },
+    {
+      "source": "/travelpayouts",
+      "destination": "/manutenzione",
+      "permanent": false
+    },
+    {
+      "source": "/voli",
+      "destination": "/manutenzione",
+      "permanent": false
+    },
+    {
+      "source": "/wise",
+      "destination": "/manutenzione",
+      "permanent": false
+    },
+    {
       "source": "/abbonamenti",
       "destination": "/",
       "permanent": false
@@ -816,10 +1176,6 @@
     }
   ],
   "rewrites": [
-    {
-      "source": "/((?!api/|assets/|\\.well-known/|manutenzione|.*\\.[^/]*$).*)",
-      "destination": "/manutenzione.html"
-    },
     {
       "source": "/(si|ta)/subscriptions",
       "destination": "/abbonamenti"
